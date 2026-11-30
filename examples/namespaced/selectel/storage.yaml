@@ -1,0 +1,40 @@
+# A network volume and a file storage, both Terraform Plugin Framework
+# resources. Uses the project of project.yaml and the network of network.yaml.
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: ComputeVolume
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    size: 10
+    volumeType: fast.ru-9a
+    projectIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: FileStorageShare
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    size: 50
+    shareType: basic.ru-9a
+    shareProto: NFS
+    projectIdRef:
+      name: example
+    networkIdRef:
+      name: example
+    subnetIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

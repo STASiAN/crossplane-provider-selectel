@@ -1,0 +1,104 @@
+# A private network behind a cloud router, with a security group that allows
+# SSH from the subnet. Uses the project of project.yaml.
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCNetwork
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    projectIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCNetworkSubnet
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    cidr: 192.168.199.0/24
+    projectIdRef:
+      name: example
+    networkIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCRouter
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    projectIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCRouterInterface
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    region: ru-9
+    projectIdRef:
+      name: example
+    routerIdRef:
+      name: example
+    subnetIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCSecurityGroup
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    projectIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCSecurityGroupRule
+metadata:
+  name: example-ssh
+  namespace: crossplane-system
+spec:
+  forProvider:
+    region: ru-9
+    direction: ingress
+    ethertype: IPv4
+    protocol: tcp
+    portRangeMin: 22
+    portRangeMax: 22
+    remoteIpPrefix: 192.168.199.0/24
+    projectIdRef:
+      name: example
+    securityGroupIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

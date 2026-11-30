@@ -1,0 +1,16 @@
+# A network volume (a Terraform Plugin Framework resource) in the project of
+# project.yaml.
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: ComputeVolume
+metadata:
+  name: example
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    size: 10
+    volumeType: fast.ru-9a
+    projectIdRef:
+      name: example
+  providerConfigRef:
+    name: default

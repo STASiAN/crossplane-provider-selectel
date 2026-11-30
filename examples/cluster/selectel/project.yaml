@@ -1,0 +1,25 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: VPCProject
+metadata:
+  name: example
+spec:
+  forProvider:
+    name: example
+    quotas:
+      - resourceName: compute_cores
+        resourceQuotas:
+          - region: ru-9
+            zone: ru-9a
+            value: 8
+      - resourceName: compute_ram
+        resourceQuotas:
+          - region: ru-9
+            zone: ru-9a
+            value: 16384
+      - resourceName: volume_gigabytes_fast
+        resourceQuotas:
+          - region: ru-9
+            zone: ru-9a
+            value: 100
+  providerConfigRef:
+    name: default

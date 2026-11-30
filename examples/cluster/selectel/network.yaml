@@ -1,0 +1,29 @@
+# A private network with a subnet in the project of project.yaml.
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: VPCNetwork
+metadata:
+  name: example
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    projectIdRef:
+      name: example
+  providerConfigRef:
+    name: default
+---
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: VPCNetworkSubnet
+metadata:
+  name: example
+spec:
+  forProvider:
+    name: example
+    region: ru-9
+    cidr: 192.168.199.0/24
+    projectIdRef:
+      name: example
+    networkIdRef:
+      name: example
+  providerConfigRef:
+    name: default

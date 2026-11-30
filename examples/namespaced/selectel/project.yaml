@@ -1,0 +1,58 @@
+# A project, a service user that administers it and the user's SSH key pair.
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCProject
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: example-serviceuser
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  password: CHANGE_ME_long-Passw0rd!
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: IAMServiceUser
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+    passwordSecretRef:
+      name: example-serviceuser
+      key: password
+    role:
+      - roleName: member
+        scope: project
+        projectIdRef:
+          name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCKeypair
+metadata:
+  name: example
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example
+    publicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExamplePublicKeyReplaceWithYourOwn000000000000 example
+    regions:
+      - ru-9
+    userIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

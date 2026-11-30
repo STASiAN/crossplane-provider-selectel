@@ -1,0 +1,34 @@
+# A DNS zone with an A record set. Uses the project of project.yaml.
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DNSZone
+metadata:
+  name: example-com
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example.com.
+    projectIdRef:
+      name: example
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DNSRRSet
+metadata:
+  name: www-example-com
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: www.example.com.
+    type: A
+    ttl: 300
+    records:
+      - content: 203.0.113.10
+    projectIdRef:
+      name: example
+    zoneIdRef:
+      name: example-com
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

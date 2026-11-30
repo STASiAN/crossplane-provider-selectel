@@ -7,8 +7,9 @@ metadata:
     meta.crossplane.io/source: github.com/STASiAN/crossplane-provider-selectel
     meta.crossplane.io/license: Apache-2.0
     meta.crossplane.io/description: |
-      Crossplane provider for Selectel (and Red Hat Identity Management),
-      generated with upjet from the rework-space-com/selectel Terraform provider.
+      Crossplane provider for Selectel (cloud platform, managed databases,
+      Managed Kubernetes, DNS, IAM and dedicated servers), generated with upjet
+      from the selectel/selectel Terraform provider.
 spec:
   capabilities:
     - SafeStart

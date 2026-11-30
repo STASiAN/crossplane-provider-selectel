@@ -75,13 +75,28 @@ func (p *frameworkProvider) Configure(_ context.Context, _ provider.ConfigureReq
 // Resources lists the Plugin Framework resources of the upstream provider.
 func (p *frameworkProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
-		blockstorage.NewVolumeResource,
-		filestorage.NewShareResource,
-		filestorage.NewShareAccessResource,
-		images.NewImageResource,
-		images.NewAccessResource,
-		images.NewAccessAcceptResource,
+		guard(blockstorage.NewVolumeResource),
+		guard(filestorage.NewShareResource),
+		guard(filestorage.NewShareAccessResource),
+		guard(images.NewImageResource),
+		guard(images.NewAccessResource),
+		guard(images.NewAccessAcceptResource),
 	}
+}
+
+// ResourceNames returns the Terraform names of the resources of a Plugin
+// Framework provider.
+func ResourceNames(p provider.Provider) map[string]bool {
+	ctx := context.Background()
+	var meta provider.MetadataResponse
+	p.Metadata(ctx, provider.MetadataRequest{}, &meta)
+	names := map[string]bool{}
+	for _, fn := range p.Resources(ctx) {
+		var resp resource.MetadataResponse
+		fn().Metadata(ctx, resource.MetadataRequest{ProviderTypeName: meta.TypeName}, &resp)
+		names[resp.TypeName] = true
+	}
+	return names
 }
 
 // DataSources is empty: data sources are not managed resources.

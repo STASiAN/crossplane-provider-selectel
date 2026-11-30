@@ -1,0 +1,14 @@
+apiVersion: meta.pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: crossplane-provider-selectel
+  annotations:
+    meta.crossplane.io/maintainer: STASiAN
+    meta.crossplane.io/source: github.com/STASiAN/crossplane-provider-selectel
+    meta.crossplane.io/license: Apache-2.0
+    meta.crossplane.io/description: |
+      Crossplane provider for Selectel (and Red Hat Identity Management),
+      generated with upjet from the rework-space-com/selectel Terraform provider.
+spec:
+  capabilities:
+    - SafeStart

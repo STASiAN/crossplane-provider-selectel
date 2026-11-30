@@ -5,8 +5,10 @@ import (
 	_ "embed"
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-framework/provider"
+	sdkschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
-	tfprovider "github.com/rework-space-com/terraform-provider-selectel/selectel"
+	"github.com/STASiAN/crossplane-provider-selectel/internal/tfprovider"
 )
 
 const (
@@ -37,21 +39,49 @@ func GetProviderNamespaced() *ujconfig.Provider {
 }
 
 func newProvider(rootGroup string, opts ...ujconfig.ProviderOption) *ujconfig.Provider {
+	// The upstream provider muxes an SDKv2 provider with a Plugin Framework
+	// one; upjet reconciles the resources of each through the matching client.
+	sdk := tfprovider.SDK(tfProviderVersion)
+	fw := tfprovider.Framework(sdk)
+	sdkResources, fwResources := splitResources(sdk, fw)
+
 	pc := ujconfig.NewProvider([]byte(providerSchema), resourcePrefix, modulePath, []byte(providerMetadata),
 		append([]ujconfig.ProviderOption{
 			ujconfig.WithRootGroup(rootGroup),
-			// Every resource goes through the embedded Plugin Framework provider.
+			// No resource goes through the Terraform CLI.
 			ujconfig.WithIncludeList([]string{}),
-			ujconfig.WithTerraformPluginFrameworkIncludeList(ExternalNameConfigured()),
-			ujconfig.WithTerraformPluginFrameworkProvider(tfprovider.New(tfProviderVersion)()),
+			ujconfig.WithTerraformProvider(sdk),
+			ujconfig.WithTerraformPluginSDKIncludeList(sdkResources),
+			ujconfig.WithTerraformPluginFrameworkProvider(fw),
+			ujconfig.WithTerraformPluginFrameworkIncludeList(fwResources),
 			ujconfig.WithFeaturesPackage("internal/features"),
 			ujconfig.WithDefaultResourceOptions(
 				ExternalNameConfigurations(),
 				GroupKindOverrides(),
 				References(),
+				NoLateInitOfExclusiveArguments(),
 			),
 		}, opts...)...)
 
 	pc.ConfigureResources()
 	return pc
+}
+
+// splitResources returns the include lists of the configured resources (see
+// ExternalNameConfigs) served by the SDKv2 provider and by the Plugin
+// Framework provider.
+func splitResources(sdk *sdkschema.Provider, fw provider.Provider) (sdkResources, fwResources []string) {
+	framework := tfprovider.ResourceNames(fw)
+	for name := range ExternalNameConfigs {
+		// $ is added to match the exact string since the format is regex.
+		switch {
+		case framework[name]:
+			fwResources = append(fwResources, name+"$")
+		case sdk.ResourcesMap[name] != nil:
+			sdkResources = append(sdkResources, name+"$")
+		default:
+			panic("resource " + name + " is not served by the embedded Terraform provider")
+		}
+	}
+	return sdkResources, fwResources
 }

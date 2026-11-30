@@ -1,0 +1,14 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: ContainerRegistry
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/containerregistry
+  labels:
+    testing.upbound.io/example-name: registry_1
+  name: registry-1
+spec:
+  forProvider:
+    name: my-first-registry
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1

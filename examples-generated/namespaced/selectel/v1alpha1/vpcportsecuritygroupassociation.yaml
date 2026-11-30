@@ -1,0 +1,20 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCPortSecurityGroupAssociation
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpcportsecuritygroupassociation
+  labels:
+    testing.upbound.io/example-name: associate_1
+  name: associate-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    portIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: selectel_vpc_port_v2
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6
+    securityGroupIdsRefs:
+    - name: secgroup_1

@@ -1,0 +1,16 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCLicense
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpclicense
+  labels:
+    testing.upbound.io/example-name: license_windows_2016_standard
+  name: license-windows-2016-standard
+  namespace: crossplane-system
+spec:
+  forProvider:
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-2
+    type: license_windows_2012_standard

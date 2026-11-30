@@ -1,0 +1,26 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: DBaaSKafkaDatastore
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaaskafkadatastore
+  labels:
+    testing.upbound.io/example-name: cluster_1
+  name: cluster-1
+spec:
+  forProvider:
+    flavor:
+    - disk: 32
+      diskType: network-ultra
+      ram: 8192
+      vcpus: 2
+    name: cluster-1
+    nodeCount: 1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3
+    securityGroups:
+    - 796f1f0a-d97d-4a8e-904e-4fd5ef57465c
+    - b9c2e73d-a6c5-4def-994d-ce85e3ce98d3
+    subnetId: ${selectel_vpc_public_subnet_v2.subnet.subnet_id}
+    typeId: ${data.selectel_dbaas_datastore_type_v1.datastore_type_1.datastore_types[0].iddatastore_types[0].id}

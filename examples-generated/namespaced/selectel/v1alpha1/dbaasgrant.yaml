@@ -1,0 +1,20 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DBaaSGrant
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaasgrant
+  labels:
+    testing.upbound.io/example-name: grant_1
+  name: grant-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    databaseId: ${selectel_dbaas_postgresql_database_v1.database_1.id}
+    datastoreId: ${selectel_dbaas_postgresql_datastore_v1.cluster_1.id}
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3
+    userIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: user_1

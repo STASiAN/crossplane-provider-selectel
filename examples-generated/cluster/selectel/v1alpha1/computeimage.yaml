@@ -1,0 +1,18 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: ComputeImage
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/computeimage
+  labels:
+    testing.upbound.io/example-name: image_1
+  name: image-1
+spec:
+  forProvider:
+    containerFormat: bare
+    diskFormat: qcow2
+    localFilePath: /var/lib/images/disk.qcow2
+    name: image-1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6

@@ -1,0 +1,19 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: ContainerRegistryToken
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/containerregistrytoken
+  labels:
+    testing.upbound.io/example-name: token_1
+  name: token-1
+spec:
+  forProvider:
+    allRegistries: true
+    expiresAt: "2029-01-01T00:00:00Z"
+    isSet: true
+    modeRw: true
+    name: token-name
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    registryIdsRefs: []

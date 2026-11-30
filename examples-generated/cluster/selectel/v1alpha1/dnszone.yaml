@@ -1,0 +1,14 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: DNSZone
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dnszone
+  labels:
+    testing.upbound.io/example-name: zone_1
+  name: zone-1
+spec:
+  forProvider:
+    name: example.com.
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1

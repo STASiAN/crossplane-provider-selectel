@@ -1,0 +1,19 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: FileStorageShareAccess
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/filestorageshareaccess
+  labels:
+    testing.upbound.io/example-name: share_access_1
+  name: share-access-1
+spec:
+  forProvider:
+    accessLevel: rw
+    accessTo: 192.168.199.10
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6
+    shareIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: share_1

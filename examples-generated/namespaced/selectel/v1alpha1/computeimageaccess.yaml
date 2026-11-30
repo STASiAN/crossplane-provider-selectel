@@ -1,0 +1,21 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: ComputeImageAccess
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/computeimageaccess
+  labels:
+    testing.upbound.io/example-name: image_access_1
+  name: image-access-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    imageIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: image_1
+    memberIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_2
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6

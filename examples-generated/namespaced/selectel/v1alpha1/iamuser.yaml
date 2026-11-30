@@ -1,0 +1,15 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: IAMUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/iamuser
+  labels:
+    testing.upbound.io/example-name: user_1
+  name: user-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    email: mail@example.com
+    role:
+    - roleName: member
+      scope: account

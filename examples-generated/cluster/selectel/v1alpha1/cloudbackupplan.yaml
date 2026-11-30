@@ -1,0 +1,24 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: CloudBackupPlan
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/cloudbackupplan
+  labels:
+    testing.upbound.io/example-name: plan_1
+  name: plan-1
+spec:
+  forProvider:
+    backupMode: full
+    fullBackupsAmount: 7
+    name: my-backup-plan
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3
+    resources:
+    - resource:
+      - id: d63dcb8b-77bb-4741-b7dc-1c03c853de12
+        name: my-volume-1
+        type: OS::Cinder::Volume
+    schedulePattern: 0 0 * * *
+    scheduleType: crontab

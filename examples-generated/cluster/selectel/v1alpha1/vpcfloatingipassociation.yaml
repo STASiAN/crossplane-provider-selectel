@@ -1,0 +1,18 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: VPCFloatingIPAssociation
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpcfloatingipassociation
+  labels:
+    testing.upbound.io/example-name: association_1
+  name: association-1
+spec:
+  forProvider:
+    floatingIp: ${selectel_vpc_floatingip_v2.floatingip_1.floating_ip_address}
+    portIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: port_1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6

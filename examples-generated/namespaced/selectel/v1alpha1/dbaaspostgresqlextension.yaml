@@ -1,0 +1,22 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DBaaSPostgreSQLExtension
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaaspostgresqlextension
+  labels:
+    testing.upbound.io/example-name: extension_1
+  name: extension-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    availableExtensionId: ${data.selectel_dbaas_available_extension_v1.ae.available_extensions[0].id}
+    databaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: database_1
+    datastoreIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: cluster_1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3

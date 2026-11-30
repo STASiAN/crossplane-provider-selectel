@@ -1,0 +1,16 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DBaaSPrometheusMetricToken
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaasprometheusmetrictoken
+  labels:
+    testing.upbound.io/example-name: token_1
+  name: token-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: token
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3

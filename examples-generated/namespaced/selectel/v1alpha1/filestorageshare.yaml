@@ -1,0 +1,25 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: FileStorageShare
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/filestorageshare
+  labels:
+    testing.upbound.io/example-name: share_1
+  name: share-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: data
+    networkIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: network_1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6
+    shareProto: NFS
+    shareType: basic.ru-6a
+    size: 50
+    subnetIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: subnet_1

@@ -1,0 +1,25 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: DBaaSUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaasuser
+  labels:
+    testing.upbound.io/example-name: user_1
+  name: user-1
+spec:
+  forProvider:
+    datastoreId: ${selectel_dbaas_postgresql_datastore_v1.cluster_1.id}
+    name: user
+    passwordSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3
+    settings:
+      conn_limit: "20"
+      login: "true"
+      statement_timeout: "5000"
+      synchronous_commit: "on"

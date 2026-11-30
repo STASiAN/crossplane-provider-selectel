@@ -1,0 +1,40 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: MKSNodeGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/mksnodegroup
+  labels:
+    testing.upbound.io/example-name: nodegroup_1
+  name: nodegroup-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    availabilityZone: ru-7a
+    clusterIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: cluster_1
+    cpus: 2
+    installNvidiaDevicePlugin: false
+    labels:
+      label-key0: label-value0
+      label-key1: label-value1
+      label-key2: label-value2
+    nodesCount: 3
+    preemptible: false
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: cluster_1
+    ramMb: 4096
+    region: ru-7
+    taints:
+    - effect: NoSchedule
+      key: test-key-0
+      value: test-value-0
+    - effect: NoExecute
+      key: test-key-1
+      value: test-value-1
+    - effect: PreferNoSchedule
+      key: test-key-2
+      value: test-value-2
+    volumeGb: 20
+    volumeType: fast.ru-7a

@@ -1,0 +1,19 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: DBaaSKafkaTopic
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaaskafkatopic
+  labels:
+    testing.upbound.io/example-name: topic_1
+  name: topic-1
+spec:
+  forProvider:
+    datastoreIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: cluster_1
+    name: topic
+    partitions: 1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3

@@ -1,0 +1,27 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: VPCProject
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpcproject
+  labels:
+    testing.upbound.io/example-name: project_1
+  name: project-1
+spec:
+  forProvider:
+    name: project1
+    quotas:
+    - resourceName: compute_cores
+      resourceQuotas:
+      - region: ru-3
+        value: 12
+        zone: ru-3a
+    - resourceName: compute_ram
+      resourceQuotas:
+      - region: ru-3
+        value: 20480
+        zone: ru-3a
+    - resourceName: volume_gigabytes_fast
+      resourceQuotas:
+      - region: ru-3
+        value: 100
+        zone: ru-3a

@@ -1,0 +1,18 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DBaaSFirewall
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaasfirewall
+  labels:
+    testing.upbound.io/example-name: firewall_1
+  name: firewall-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    datastoreId: ${selectel_dbaas_postgresql_datastore_v1.cluster_1.id}
+    ips:
+    - 127.0.0.1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3

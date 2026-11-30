@@ -1,0 +1,16 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCKeypair
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpckeypair
+  labels:
+    testing.upbound.io/example-name: keypair_1
+  name: keypair-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: keypair
+    publicKey: ${file("~/.ssh/id_rsa.pub")}
+    userIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: user_1

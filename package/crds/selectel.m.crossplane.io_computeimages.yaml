@@ -1,0 +1,681 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: computeimages.selectel.m.crossplane.io
+spec:
+  group: selectel.m.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - selectel
+    kind: ComputeImage
+    listKind: ComputeImageList
+    plural: computeimages
+    singular: computeimage
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ComputeImage is the Schema for the ComputeImages API. Creates
+          and manages an image in Cloud Servers using the v2 public API. For more
+          information about images, see the official Selectel documentation https://docs.selectel.ru/en/cloud-servers/images/about-images/.
+          The next apply replaces the image.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ComputeImageSpec defines the desired state of ComputeImage
+            properties:
+              forProvider:
+                properties:
+                  containerFormat:
+                    description: |-
+                      (String) Container format of the image. Available values are bare, ovf, aki, ari, ami, ova, docker, and compressed. Learn more about supported formats. Changing this creates a new image.
+                      Container format of the image. Available values are `bare`, `ovf`, `aki`, `ari`, `ami`, `ova`, `docker`, and `compressed`. Learn more about [supported formats](https://docs.selectel.ru/en/cloud-servers/images/about-images/#own-images). Changing this creates a new image.
+                    type: string
+                  diskFormat:
+                    description: |-
+                      (String) Disk format of the image. Available values are raw, vhd, vhdx, vmdk, vdi, iso, ploop, qcow2, aki, ari, and ami. The API does not convert the image data, so the value must match the format of the file. Learn more about supported formats. Changing this creates a new image.
+                      Disk format of the image. Available values are `raw`, `vhd`, `vhdx`, `vmdk`, `vdi`, `iso`, `ploop`, `qcow2`, `aki`, `ari`, and `ami`. The API does not convert the image data, so the value must match the format of the file. Learn more about [supported formats](https://docs.selectel.ru/en/cloud-servers/images/about-images/#own-images). Changing this creates a new image.
+                    type: string
+                  hidden:
+                    description: |-
+                      (Boolean) Specifies if the image is hidden from the default image list. The default value is false.
+                      Specifies if the image is hidden from the default image list. The default value is `false`.
+                    type: boolean
+                  imageSourceUrl:
+                    description: |-
+                      (String) URL of the image file that the API downloads. The URL must start with http:// or https://. This argument conflicts with local_file_path. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
+                      URL of the image file that the API downloads. The URL must start with `http://` or `https://`. This argument conflicts with `local_file_path`. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
+                    type: string
+                  localFilePath:
+                    description: 512 checksum of the file with the checksum reported
+                      by the API. Import does not restore this argument. Setting a
+                      source on an image that has none, such as an imported image,
+                      or removing the source without setting another one does not
+                      replace the image. Changing this creates a new image. The minimum
+                      length is `1` character. This argument conflicts with `image_source_url`.
+                      Import does not restore this argument. Setting a source on an
+                      image that has none, such as an imported image, or removing
+                      the source without setting another one does not replace the
+                      image. Changing this creates a new image.
+                    type: string
+                  minDiskGb:
+                    description: |-
+                      (Number) Minimum disk size in GB required to boot the image. The minimum value is 0. If omitted, the API derives the value from the image data.
+                      Minimum disk size in GB required to boot the image. The minimum value is `0`. If omitted, the API derives the value from the image data.
+                    type: number
+                  minRamMb:
+                    description: |-
+                      (Number) Minimum RAM in MB required to boot the image. The minimum value is 0. The default value is 0.
+                      Minimum RAM in MB required to boot the image. The minimum value is `0`. The default value is `0`.
+                    type: number
+                  name:
+                    description: |-
+                      (String) Name of the image. The minimum length is 1 character. The maximum length is 255 characters.
+                      Name of the image. The minimum length is `1` character. The maximum length is `255` characters.
+                    type: string
+                  projectId:
+                    description: |-
+                      (String) Unique identifier of the associated project, for example, a07abc12310546f1b9291ab3013a7d75. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the selectel_vpc_project_v2 resource. Learn more about Projects. Changing this creates a new image.
+                      Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new image.
+                    type: string
+                  projectIdRef:
+                    description: Reference to a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  projectIdSelector:
+                    description: Selector for a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  properties:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      value pairs of custom image properties, for example, os_distro = "ubuntu". The maximum number of properties is 128, including the properties added by the API. Each key must contain from 1 to 255 characters and cannot start or end with whitespace. Keys that differ only in letter case are not allowed. Keys of image fields, such as name, min_disk, or os_hidden, are not accepted: set the matching argument instead. The os_glance prefix is reserved by the API. Properties added by the API are available in service_properties. Import does not restore this argument.
+                      Key-value pairs of custom image properties, for example, `os_distro = "ubuntu"`. The maximum number of properties is `128`, including the properties added by the API. Each key must contain from `1` to `255` characters and cannot start or end with whitespace. Keys that differ only in letter case are not allowed. Keys of image fields, such as `name`, `min_disk`, or `os_hidden`, are not accepted: set the matching argument instead. The `os_glance` prefix is reserved by the API. Properties added by the API are available in `service_properties`. Import does not restore this argument.
+                    type: object
+                    x-kubernetes-map-type: granular
+                  protected:
+                    description: |-
+                      (Boolean) Specifies if the image is protected from deletion. To destroy or replace a protected image, first set protected to false and apply this change on its own. The default value is false.
+                      Specifies if the image is protected from deletion. To destroy or replace a protected image, first set `protected` to `false` and apply this change on its own. The default value is `false`.
+                    type: boolean
+                  region:
+                    description: |-
+                      6. The value cannot be empty or start or end with whitespace. Learn more about available pools in Product availability by location. Changing this creates a new image.
+                      Pool where the image is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new image.
+                    type: string
+                  tags:
+                    description: |-
+                      sensitive. Import restores this argument.
+                      Set of image tags. The maximum number of tags is `128`. Each tag must contain from `1` to `255` characters. Tags are case-sensitive. Import restores this argument.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  visibility:
+                    description: |-
+                      (String) Visibility of the image. Available values are private, shared, and community. Use shared to grant access to other projects with the selectel_compute_image_access_v2 resource. A community image is available to all projects in the pool. The default value is private. Learn more about image sharing.
+                      Visibility of the image. Available values are `private`, `shared`, and `community`. Use `shared` to grant access to other projects with the [selectel_compute_image_access_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/compute_image_access_v2) resource. A `community` image is available to all projects in the pool. The default value is `private`. Learn more about [image sharing](https://docs.selectel.ru/en/cloud-servers/images/transfer-image/#configure-access-to-image).
+                    type: string
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  containerFormat:
+                    description: |-
+                      (String) Container format of the image. Available values are bare, ovf, aki, ari, ami, ova, docker, and compressed. Learn more about supported formats. Changing this creates a new image.
+                      Container format of the image. Available values are `bare`, `ovf`, `aki`, `ari`, `ami`, `ova`, `docker`, and `compressed`. Learn more about [supported formats](https://docs.selectel.ru/en/cloud-servers/images/about-images/#own-images). Changing this creates a new image.
+                    type: string
+                  diskFormat:
+                    description: |-
+                      (String) Disk format of the image. Available values are raw, vhd, vhdx, vmdk, vdi, iso, ploop, qcow2, aki, ari, and ami. The API does not convert the image data, so the value must match the format of the file. Learn more about supported formats. Changing this creates a new image.
+                      Disk format of the image. Available values are `raw`, `vhd`, `vhdx`, `vmdk`, `vdi`, `iso`, `ploop`, `qcow2`, `aki`, `ari`, and `ami`. The API does not convert the image data, so the value must match the format of the file. Learn more about [supported formats](https://docs.selectel.ru/en/cloud-servers/images/about-images/#own-images). Changing this creates a new image.
+                    type: string
+                  hidden:
+                    description: |-
+                      (Boolean) Specifies if the image is hidden from the default image list. The default value is false.
+                      Specifies if the image is hidden from the default image list. The default value is `false`.
+                    type: boolean
+                  imageSourceUrl:
+                    description: |-
+                      (String) URL of the image file that the API downloads. The URL must start with http:// or https://. This argument conflicts with local_file_path. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
+                      URL of the image file that the API downloads. The URL must start with `http://` or `https://`. This argument conflicts with `local_file_path`. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
+                    type: string
+                  localFilePath:
+                    description: 512 checksum of the file with the checksum reported
+                      by the API. Import does not restore this argument. Setting a
+                      source on an image that has none, such as an imported image,
+                      or removing the source without setting another one does not
+                      replace the image. Changing this creates a new image. The minimum
+                      length is `1` character. This argument conflicts with `image_source_url`.
+                      Import does not restore this argument. Setting a source on an
+                      image that has none, such as an imported image, or removing
+                      the source without setting another one does not replace the
+                      image. Changing this creates a new image.
+                    type: string
+                  minDiskGb:
+                    description: |-
+                      (Number) Minimum disk size in GB required to boot the image. The minimum value is 0. If omitted, the API derives the value from the image data.
+                      Minimum disk size in GB required to boot the image. The minimum value is `0`. If omitted, the API derives the value from the image data.
+                    type: number
+                  minRamMb:
+                    description: |-
+                      (Number) Minimum RAM in MB required to boot the image. The minimum value is 0. The default value is 0.
+                      Minimum RAM in MB required to boot the image. The minimum value is `0`. The default value is `0`.
+                    type: number
+                  name:
+                    description: |-
+                      (String) Name of the image. The minimum length is 1 character. The maximum length is 255 characters.
+                      Name of the image. The minimum length is `1` character. The maximum length is `255` characters.
+                    type: string
+                  projectId:
+                    description: |-
+                      (String) Unique identifier of the associated project, for example, a07abc12310546f1b9291ab3013a7d75. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the selectel_vpc_project_v2 resource. Learn more about Projects. Changing this creates a new image.
+                      Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new image.
+                    type: string
+                  projectIdRef:
+                    description: Reference to a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  projectIdSelector:
+                    description: Selector for a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  properties:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      value pairs of custom image properties, for example, os_distro = "ubuntu". The maximum number of properties is 128, including the properties added by the API. Each key must contain from 1 to 255 characters and cannot start or end with whitespace. Keys that differ only in letter case are not allowed. Keys of image fields, such as name, min_disk, or os_hidden, are not accepted: set the matching argument instead. The os_glance prefix is reserved by the API. Properties added by the API are available in service_properties. Import does not restore this argument.
+                      Key-value pairs of custom image properties, for example, `os_distro = "ubuntu"`. The maximum number of properties is `128`, including the properties added by the API. Each key must contain from `1` to `255` characters and cannot start or end with whitespace. Keys that differ only in letter case are not allowed. Keys of image fields, such as `name`, `min_disk`, or `os_hidden`, are not accepted: set the matching argument instead. The `os_glance` prefix is reserved by the API. Properties added by the API are available in `service_properties`. Import does not restore this argument.
+                    type: object
+                    x-kubernetes-map-type: granular
+                  protected:
+                    description: |-
+                      (Boolean) Specifies if the image is protected from deletion. To destroy or replace a protected image, first set protected to false and apply this change on its own. The default value is false.
+                      Specifies if the image is protected from deletion. To destroy or replace a protected image, first set `protected` to `false` and apply this change on its own. The default value is `false`.
+                    type: boolean
+                  region:
+                    description: |-
+                      6. The value cannot be empty or start or end with whitespace. Learn more about available pools in Product availability by location. Changing this creates a new image.
+                      Pool where the image is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new image.
+                    type: string
+                  tags:
+                    description: |-
+                      sensitive. Import restores this argument.
+                      Set of image tags. The maximum number of tags is `128`. Each tag must contain from `1` to `255` characters. Tags are case-sensitive. Import restores this argument.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  visibility:
+                    description: |-
+                      (String) Visibility of the image. Available values are private, shared, and community. Use shared to grant access to other projects with the selectel_compute_image_access_v2 resource. A community image is available to all projects in the pool. The default value is private. Learn more about image sharing.
+                      Visibility of the image. Available values are `private`, `shared`, and `community`. Use `shared` to grant access to other projects with the [selectel_compute_image_access_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/compute_image_access_v2) resource. A `community` image is available to all projects in the pool. The default value is `private`. Learn more about [image sharing](https://docs.selectel.ru/en/cloud-servers/images/transfer-image/#configure-access-to-image).
+                    type: string
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.containerFormat is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.containerFormat)
+                || (has(self.initProvider) && has(self.initProvider.containerFormat))'
+            - message: spec.forProvider.diskFormat is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.diskFormat)
+                || (has(self.initProvider) && has(self.initProvider.diskFormat))'
+            - message: spec.forProvider.name is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.name)
+                || (has(self.initProvider) && has(self.initProvider.name))'
+            - message: spec.forProvider.region is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.region)
+                || (has(self.initProvider) && has(self.initProvider.region))'
+          status:
+            description: ComputeImageStatus defines the observed state of ComputeImage.
+            properties:
+              atProvider:
+                properties:
+                  checksum:
+                    description: |-
+                      (String) MD5 checksum of the image data.
+                      MD5 checksum of the image data.
+                    type: string
+                  containerFormat:
+                    description: |-
+                      (String) Container format of the image. Available values are bare, ovf, aki, ari, ami, ova, docker, and compressed. Learn more about supported formats. Changing this creates a new image.
+                      Container format of the image. Available values are `bare`, `ovf`, `aki`, `ari`, `ami`, `ova`, `docker`, and `compressed`. Learn more about [supported formats](https://docs.selectel.ru/en/cloud-servers/images/about-images/#own-images). Changing this creates a new image.
+                    type: string
+                  createdAt:
+                    description: |-
+                      (String) Time when the image was created in the RFC 3339 format.
+                      Time when the image was created in the RFC 3339 format.
+                    type: string
+                  diskFormat:
+                    description: |-
+                      (String) Disk format of the image. Available values are raw, vhd, vhdx, vmdk, vdi, iso, ploop, qcow2, aki, ari, and ami. The API does not convert the image data, so the value must match the format of the file. Learn more about supported formats. Changing this creates a new image.
+                      Disk format of the image. Available values are `raw`, `vhd`, `vhdx`, `vmdk`, `vdi`, `iso`, `ploop`, `qcow2`, `aki`, `ari`, and `ami`. The API does not convert the image data, so the value must match the format of the file. Learn more about [supported formats](https://docs.selectel.ru/en/cloud-servers/images/about-images/#own-images). Changing this creates a new image.
+                    type: string
+                  hidden:
+                    description: |-
+                      (Boolean) Specifies if the image is hidden from the default image list. The default value is false.
+                      Specifies if the image is hidden from the default image list. The default value is `false`.
+                    type: boolean
+                  id:
+                    description: (String) Unique identifier of the image.
+                    type: string
+                  imageSourceUrl:
+                    description: |-
+                      (String) URL of the image file that the API downloads. The URL must start with http:// or https://. This argument conflicts with local_file_path. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
+                      URL of the image file that the API downloads. The URL must start with `http://` or `https://`. This argument conflicts with `local_file_path`. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
+                    type: string
+                  localFilePath:
+                    description: 512 checksum of the file with the checksum reported
+                      by the API. Import does not restore this argument. Setting a
+                      source on an image that has none, such as an imported image,
+                      or removing the source without setting another one does not
+                      replace the image. Changing this creates a new image. The minimum
+                      length is `1` character. This argument conflicts with `image_source_url`.
+                      Import does not restore this argument. Setting a source on an
+                      image that has none, such as an imported image, or removing
+                      the source without setting another one does not replace the
+                      image. Changing this creates a new image.
+                    type: string
+                  minDiskGb:
+                    description: |-
+                      (Number) Minimum disk size in GB required to boot the image. The minimum value is 0. If omitted, the API derives the value from the image data.
+                      Minimum disk size in GB required to boot the image. The minimum value is `0`. If omitted, the API derives the value from the image data.
+                    type: number
+                  minRamMb:
+                    description: |-
+                      (Number) Minimum RAM in MB required to boot the image. The minimum value is 0. The default value is 0.
+                      Minimum RAM in MB required to boot the image. The minimum value is `0`. The default value is `0`.
+                    type: number
+                  name:
+                    description: |-
+                      (String) Name of the image. The minimum length is 1 character. The maximum length is 255 characters.
+                      Name of the image. The minimum length is `1` character. The maximum length is `255` characters.
+                    type: string
+                  owner:
+                    description: |-
+                      (String) Unique identifier of the project that owns the image.
+                      Unique identifier of the project that owns the image.
+                    type: string
+                  projectId:
+                    description: |-
+                      (String) Unique identifier of the associated project, for example, a07abc12310546f1b9291ab3013a7d75. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the selectel_vpc_project_v2 resource. Learn more about Projects. Changing this creates a new image.
+                      Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new image.
+                    type: string
+                  properties:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      value pairs of custom image properties, for example, os_distro = "ubuntu". The maximum number of properties is 128, including the properties added by the API. Each key must contain from 1 to 255 characters and cannot start or end with whitespace. Keys that differ only in letter case are not allowed. Keys of image fields, such as name, min_disk, or os_hidden, are not accepted: set the matching argument instead. The os_glance prefix is reserved by the API. Properties added by the API are available in service_properties. Import does not restore this argument.
+                      Key-value pairs of custom image properties, for example, `os_distro = "ubuntu"`. The maximum number of properties is `128`, including the properties added by the API. Each key must contain from `1` to `255` characters and cannot start or end with whitespace. Keys that differ only in letter case are not allowed. Keys of image fields, such as `name`, `min_disk`, or `os_hidden`, are not accepted: set the matching argument instead. The `os_glance` prefix is reserved by the API. Properties added by the API are available in `service_properties`. Import does not restore this argument.
+                    type: object
+                    x-kubernetes-map-type: granular
+                  protected:
+                    description: |-
+                      (Boolean) Specifies if the image is protected from deletion. To destroy or replace a protected image, first set protected to false and apply this change on its own. The default value is false.
+                      Specifies if the image is protected from deletion. To destroy or replace a protected image, first set `protected` to `false` and apply this change on its own. The default value is `false`.
+                    type: boolean
+                  region:
+                    description: |-
+                      6. The value cannot be empty or start or end with whitespace. Learn more about available pools in Product availability by location. Changing this creates a new image.
+                      Pool where the image is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/). Changing this creates a new image.
+                    type: string
+                  serviceProperties:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      (Map of String) All image properties returned by the API, including those that are not set in properties.
+                      All image properties returned by the API, including those that are not set in `properties`.
+                    type: object
+                    x-kubernetes-map-type: granular
+                  sizeBytes:
+                    description: |-
+                      (Number) Size of the image data in bytes.
+                      Size of the image data in bytes.
+                    type: number
+                  status:
+                    description: |-
+                      (String) Status of the image.
+                      Status of the image.
+                    type: string
+                  tags:
+                    description: |-
+                      sensitive. Import restores this argument.
+                      Set of image tags. The maximum number of tags is `128`. Each tag must contain from `1` to `255` characters. Tags are case-sensitive. Import restores this argument.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  updatedAt:
+                    description: |-
+                      (String) Time when the image was last updated in the RFC 3339 format.
+                      Time when the image was last updated in the RFC 3339 format.
+                    type: string
+                  visibility:
+                    description: |-
+                      (String) Visibility of the image. Available values are private, shared, and community. Use shared to grant access to other projects with the selectel_compute_image_access_v2 resource. A community image is available to all projects in the pool. The default value is private. Learn more about image sharing.
+                      Visibility of the image. Available values are `private`, `shared`, and `community`. Use `shared` to grant access to other projects with the [selectel_compute_image_access_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/compute_image_access_v2) resource. A `community` image is available to all projects in the pool. The default value is `private`. Learn more about [image sharing](https://docs.selectel.ru/en/cloud-servers/images/transfer-image/#configure-access-to-image).
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -1,0 +1,939 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: filestorageshares.selectel.crossplane.io
+spec:
+  group: selectel.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - selectel
+    kind: FileStorageShare
+    listKind: FileStorageShareList
+    plural: filestorageshares
+    singular: filestorageshare
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: FileStorageShare is the Schema for the FileStorageShares API.
+          Creates and manages a file storage in File Storage using the v2 public API.
+          The file storage is placed in a private network and is created without access
+          rules, so no client can mount it until you add selectel_filestorage_share_access_v2.
+          The size can only increase. For more information about file storage, see
+          the official Selectel documentation https://docs.selectel.ru/en/file-storage/about/about-file-storage/.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: FileStorageShareSpec defines the desired state of FileStorageShare
+            properties:
+              deletionPolicy:
+                default: Delete
+                description: |-
+                  DeletionPolicy specifies what will happen to the underlying external
+                  when this managed resource is deleted - either "Delete" or "Orphan" the
+                  external resource.
+                  This field is planned to be deprecated in favor of the ManagementPolicies
+                  field in a future release. Currently, both could be set independently and
+                  non-default values would be honored if the feature flag is enabled.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                enum:
+                - Orphan
+                - Delete
+                type: string
+              forProvider:
+                properties:
+                  description:
+                    description: |-
+                      (String) Description of the file storage. The maximum length is 255 characters. To clear the value, set an empty string.
+                      Description of the file storage. The maximum length is `255` characters. To clear the value, set an empty string.
+                    type: string
+                  ip:
+                    description: |-
+                      (String) IP address of the file storage in the subnet. The format is an IPv4 address, for example, 192.168.199.10. When omitted, the first free address of the subnet is used. Changing this creates a new file storage.
+                      IP address of the file storage in the subnet. The format is an IPv4 address, for example, `192.168.199.10`. When omitted, the first free address of the subnet is used. Changing this creates a new file storage.
+                    type: string
+                  metadata:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      value pairs of the file storage. The resource manages only the keys set here; other keys are available in all_metadata. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set: delete_empty_share_network, neutron_subnet_id, volume_type, access_list_allow_all, ip, and selectel_tf_create_token.
+                      Key-value pairs of the file storage. The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set: `delete_empty_share_network`, `neutron_subnet_id`, `volume_type`, `access_list_allow_all`, `ip`, and `selectel_tf_create_token`.
+                    type: object
+                    x-kubernetes-map-type: granular
+                  name:
+                    description: |-
+                      (String) Name of the file storage. The maximum length is 255 characters. To clear the value, set an empty string.
+                      Name of the file storage. The maximum length is `255` characters. To clear the value, set an empty string.
+                    type: string
+                  networkId:
+                    description: |-
+                      (String) Unique identifier of the private network of the file storage. The format is a lowercase UUID. You can retrieve the network ID from the selectel_vpc_network_v2 resource. Changing this creates a new file storage.
+                      Unique identifier of the private network of the file storage. The format is a lowercase UUID. You can retrieve the network ID from the [selectel_vpc_network_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new file storage.
+                    type: string
+                  networkIdRef:
+                    description: Reference to a VPCNetwork in selectel to populate
+                      networkId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  networkIdSelector:
+                    description: Selector for a VPCNetwork in selectel to populate
+                      networkId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  projectId:
+                    description: |-
+                      (String) Unique identifier of the associated project, for example, a07abc12310546f1b9291ab3013a7d75. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the selectel_vpc_project_v2 resource. Learn more about Projects. Changing this creates a new file storage.
+                      Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new file storage.
+                    type: string
+                  projectIdRef:
+                    description: Reference to a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  projectIdSelector:
+                    description: Selector for a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  region:
+                    description: |-
+                      6. The value cannot be empty or start or end with whitespace. Learn more about available pools in Product availability by location. Changing this creates a new file storage.
+                      Pool where the file storage is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage). Changing this creates a new file storage.
+                    type: string
+                  shareProto:
+                    description: |-
+                      (String) File storage protocol. Available values are NFS and CIFS. Changing this creates a new file storage.
+                      File storage protocol. Available values are `NFS` and `CIFS`. Changing this creates a new file storage.
+                    type: string
+                  shareType:
+                    description: |-
+                      6a for HDD Basic in the ru-6a pool segment. The type also sets the pool segment of the file storage. Not every type is available in every pool segment: see File Storage availability. A UUID is rejected: use the type name. You can retrieve the pool segments with the selectel_filestorage_availability_zones_v2 data source. Learn more about File storage types. Changing this creates a new file storage.
+                      Name of the file storage type. The value cannot be empty or start or end with whitespace. The name format is `<type>.<pool_segment>`, where `<type>` is `basic` for HDD Basic, `universal` for SSD Universal, or `fast` for SSD Fast, for example, `basic.ru-6a` for HDD Basic in the `ru-6a` pool segment. The type also sets the pool segment of the file storage. Not every type is available in every pool segment: see [File Storage availability](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage). A UUID is rejected: use the type name. You can retrieve the pool segments with the [selectel_filestorage_availability_zones_v2](https://registry.io/providers/selectel/selectel/latest/docs/data-sources/filestorage_availability_zones_v2) data source. Learn more about [File storage types](https://docs.selectel.ru/en/file-storage/about/about-file-storage/#file-storage-types). Changing this creates a new file storage.
+                    type: string
+                  size:
+                    description: |-
+                      (Number) Size of the file storage in GB. The minimum value is 50. Only increases are supported. Unmount the file storage from all clients before increasing the size and mount it again after.
+                      Size of the file storage in GB. The minimum value is `50`. Only increases are supported. Unmount the file storage from all clients before increasing the size and mount it again after.
+                    type: number
+                  subnetId:
+                    description: |-
+                      (String) Unique identifier of the private subnet of the file storage. The format is a lowercase UUID. A subnet of a cloud network gives access to cloud servers and Managed Kubernetes clusters in the same pool. To connect dedicated servers or servers in other pools, use a subnet connected to a global router: see Connect a File Storage. You can retrieve the subnet ID from the selectel_vpc_network_subnet_v2 resource. Changing this creates a new file storage.
+                      Unique identifier of the private subnet of the file storage. The format is a lowercase UUID. A subnet of a cloud network gives access to cloud servers and Managed Kubernetes clusters in the same pool. To connect dedicated servers or servers in other pools, use a subnet connected to a global router: see [Connect a File Storage](https://docs.selectel.ru/en/file-storage/add/). You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource. Changing this creates a new file storage.
+                    type: string
+                  subnetIdRef:
+                    description: Reference to a VPCNetworkSubnet in selectel to populate
+                      subnetId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  subnetIdSelector:
+                    description: Selector for a VPCNetworkSubnet in selectel to populate
+                      subnetId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  description:
+                    description: |-
+                      (String) Description of the file storage. The maximum length is 255 characters. To clear the value, set an empty string.
+                      Description of the file storage. The maximum length is `255` characters. To clear the value, set an empty string.
+                    type: string
+                  ip:
+                    description: |-
+                      (String) IP address of the file storage in the subnet. The format is an IPv4 address, for example, 192.168.199.10. When omitted, the first free address of the subnet is used. Changing this creates a new file storage.
+                      IP address of the file storage in the subnet. The format is an IPv4 address, for example, `192.168.199.10`. When omitted, the first free address of the subnet is used. Changing this creates a new file storage.
+                    type: string
+                  metadata:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      value pairs of the file storage. The resource manages only the keys set here; other keys are available in all_metadata. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set: delete_empty_share_network, neutron_subnet_id, volume_type, access_list_allow_all, ip, and selectel_tf_create_token.
+                      Key-value pairs of the file storage. The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set: `delete_empty_share_network`, `neutron_subnet_id`, `volume_type`, `access_list_allow_all`, `ip`, and `selectel_tf_create_token`.
+                    type: object
+                    x-kubernetes-map-type: granular
+                  name:
+                    description: |-
+                      (String) Name of the file storage. The maximum length is 255 characters. To clear the value, set an empty string.
+                      Name of the file storage. The maximum length is `255` characters. To clear the value, set an empty string.
+                    type: string
+                  networkId:
+                    description: |-
+                      (String) Unique identifier of the private network of the file storage. The format is a lowercase UUID. You can retrieve the network ID from the selectel_vpc_network_v2 resource. Changing this creates a new file storage.
+                      Unique identifier of the private network of the file storage. The format is a lowercase UUID. You can retrieve the network ID from the [selectel_vpc_network_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new file storage.
+                    type: string
+                  networkIdRef:
+                    description: Reference to a VPCNetwork in selectel to populate
+                      networkId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  networkIdSelector:
+                    description: Selector for a VPCNetwork in selectel to populate
+                      networkId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  projectId:
+                    description: |-
+                      (String) Unique identifier of the associated project, for example, a07abc12310546f1b9291ab3013a7d75. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the selectel_vpc_project_v2 resource. Learn more about Projects. Changing this creates a new file storage.
+                      Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new file storage.
+                    type: string
+                  projectIdRef:
+                    description: Reference to a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  projectIdSelector:
+                    description: Selector for a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  region:
+                    description: |-
+                      6. The value cannot be empty or start or end with whitespace. Learn more about available pools in Product availability by location. Changing this creates a new file storage.
+                      Pool where the file storage is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage). Changing this creates a new file storage.
+                    type: string
+                  shareProto:
+                    description: |-
+                      (String) File storage protocol. Available values are NFS and CIFS. Changing this creates a new file storage.
+                      File storage protocol. Available values are `NFS` and `CIFS`. Changing this creates a new file storage.
+                    type: string
+                  shareType:
+                    description: |-
+                      6a for HDD Basic in the ru-6a pool segment. The type also sets the pool segment of the file storage. Not every type is available in every pool segment: see File Storage availability. A UUID is rejected: use the type name. You can retrieve the pool segments with the selectel_filestorage_availability_zones_v2 data source. Learn more about File storage types. Changing this creates a new file storage.
+                      Name of the file storage type. The value cannot be empty or start or end with whitespace. The name format is `<type>.<pool_segment>`, where `<type>` is `basic` for HDD Basic, `universal` for SSD Universal, or `fast` for SSD Fast, for example, `basic.ru-6a` for HDD Basic in the `ru-6a` pool segment. The type also sets the pool segment of the file storage. Not every type is available in every pool segment: see [File Storage availability](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage). A UUID is rejected: use the type name. You can retrieve the pool segments with the [selectel_filestorage_availability_zones_v2](https://registry.io/providers/selectel/selectel/latest/docs/data-sources/filestorage_availability_zones_v2) data source. Learn more about [File storage types](https://docs.selectel.ru/en/file-storage/about/about-file-storage/#file-storage-types). Changing this creates a new file storage.
+                    type: string
+                  size:
+                    description: |-
+                      (Number) Size of the file storage in GB. The minimum value is 50. Only increases are supported. Unmount the file storage from all clients before increasing the size and mount it again after.
+                      Size of the file storage in GB. The minimum value is `50`. Only increases are supported. Unmount the file storage from all clients before increasing the size and mount it again after.
+                    type: number
+                  subnetId:
+                    description: |-
+                      (String) Unique identifier of the private subnet of the file storage. The format is a lowercase UUID. A subnet of a cloud network gives access to cloud servers and Managed Kubernetes clusters in the same pool. To connect dedicated servers or servers in other pools, use a subnet connected to a global router: see Connect a File Storage. You can retrieve the subnet ID from the selectel_vpc_network_subnet_v2 resource. Changing this creates a new file storage.
+                      Unique identifier of the private subnet of the file storage. The format is a lowercase UUID. A subnet of a cloud network gives access to cloud servers and Managed Kubernetes clusters in the same pool. To connect dedicated servers or servers in other pools, use a subnet connected to a global router: see [Connect a File Storage](https://docs.selectel.ru/en/file-storage/add/). You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource. Changing this creates a new file storage.
+                    type: string
+                  subnetIdRef:
+                    description: Reference to a VPCNetworkSubnet in selectel to populate
+                      subnetId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  subnetIdSelector:
+                    description: Selector for a VPCNetworkSubnet in selectel to populate
+                      subnetId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  This field is planned to replace the DeletionPolicy field in a future
+                  release. Currently, both could be set independently and non-default
+                  values would be honored if the feature flag is enabled. If both are
+                  custom, the DeletionPolicy field will be ignored.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                  policy:
+                    description: Policies for referencing.
+                    properties:
+                      resolution:
+                        default: Required
+                        description: |-
+                          Resolution specifies whether resolution of this reference is required.
+                          The default is 'Required', which means the reconcile will fail if the
+                          reference cannot be resolved. 'Optional' means this reference will be
+                          a no-op if it cannot be resolved.
+                        enum:
+                        - Required
+                        - Optional
+                        type: string
+                      resolve:
+                        description: |-
+                          Resolve specifies when this reference should be resolved. The default
+                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                          the corresponding field is not present. Use 'Always' to resolve the
+                          reference on every reconcile.
+                        enum:
+                        - Always
+                        - IfNotPresent
+                        type: string
+                    type: object
+                required:
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                  namespace:
+                    description: Namespace of the secret.
+                    type: string
+                required:
+                - name
+                - namespace
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.region is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.region)
+                || (has(self.initProvider) && has(self.initProvider.region))'
+            - message: spec.forProvider.shareProto is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.shareProto)
+                || (has(self.initProvider) && has(self.initProvider.shareProto))'
+            - message: spec.forProvider.shareType is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.shareType)
+                || (has(self.initProvider) && has(self.initProvider.shareType))'
+            - message: spec.forProvider.size is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.size)
+                || (has(self.initProvider) && has(self.initProvider.size))'
+          status:
+            description: FileStorageShareStatus defines the observed state of FileStorageShare.
+            properties:
+              atProvider:
+                properties:
+                  allMetadata:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      (Map of String) All metadata of the file storage, including the keys added by the service.
+                      All metadata of the file storage, including the keys added by the service.
+                    type: object
+                    x-kubernetes-map-type: granular
+                  availabilityZone:
+                    description: |-
+                      (String) Pool segment of the file storage.
+                      Pool segment of the file storage.
+                    type: string
+                  description:
+                    description: |-
+                      (String) Description of the file storage. The maximum length is 255 characters. To clear the value, set an empty string.
+                      Description of the file storage. The maximum length is `255` characters. To clear the value, set an empty string.
+                    type: string
+                  exportLocations:
+                    description: (Attributes List) Paths to mount the file storage.
+                      (see below for nested schema)
+                    items:
+                      properties:
+                        path:
+                          description: |-
+                            <id> for NFS or \\192.168.199.5\share-<id> for CIFS.
+                            Mount path, for example, `192.168.199.5:/shares/share-<id>` for NFS or `\\192.168.199.5\share-<id>` for CIFS.
+                          type: string
+                        preferred:
+                          description: |-
+                            (Boolean) Whether the API recommends this path.
+                            Whether the API recommends this path.
+                          type: boolean
+                      type: object
+                    type: array
+                  id:
+                    description: (String) Unique identifier of the file storage.
+                    type: string
+                  ip:
+                    description: |-
+                      (String) IP address of the file storage in the subnet. The format is an IPv4 address, for example, 192.168.199.10. When omitted, the first free address of the subnet is used. Changing this creates a new file storage.
+                      IP address of the file storage in the subnet. The format is an IPv4 address, for example, `192.168.199.10`. When omitted, the first free address of the subnet is used. Changing this creates a new file storage.
+                    type: string
+                  metadata:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      value pairs of the file storage. The resource manages only the keys set here; other keys are available in all_metadata. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set: delete_empty_share_network, neutron_subnet_id, volume_type, access_list_allow_all, ip, and selectel_tf_create_token.
+                      Key-value pairs of the file storage. The resource manages only the keys set here; other keys are available in `all_metadata`. Import does not restore this argument. These keys are reserved by the service or the provider and cannot be set: `delete_empty_share_network`, `neutron_subnet_id`, `volume_type`, `access_list_allow_all`, `ip`, and `selectel_tf_create_token`.
+                    type: object
+                    x-kubernetes-map-type: granular
+                  name:
+                    description: |-
+                      (String) Name of the file storage. The maximum length is 255 characters. To clear the value, set an empty string.
+                      Name of the file storage. The maximum length is `255` characters. To clear the value, set an empty string.
+                    type: string
+                  networkId:
+                    description: |-
+                      (String) Unique identifier of the private network of the file storage. The format is a lowercase UUID. You can retrieve the network ID from the selectel_vpc_network_v2 resource. Changing this creates a new file storage.
+                      Unique identifier of the private network of the file storage. The format is a lowercase UUID. You can retrieve the network ID from the [selectel_vpc_network_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_network_v2) resource. Changing this creates a new file storage.
+                    type: string
+                  projectId:
+                    description: |-
+                      (String) Unique identifier of the associated project, for example, a07abc12310546f1b9291ab3013a7d75. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the selectel_vpc_project_v2 resource. Learn more about Projects. Changing this creates a new file storage.
+                      Unique identifier of the associated project, for example, `a07abc12310546f1b9291ab3013a7d75`. The value cannot be empty or start or end with whitespace. You can retrieve the project ID from the [selectel_vpc_project_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_project_v2) resource. Learn more about [Projects](https://docs.selectel.ru/en/control-panel-actions/projects/about-projects/). Changing this creates a new file storage.
+                    type: string
+                  region:
+                    description: |-
+                      6. The value cannot be empty or start or end with whitespace. Learn more about available pools in Product availability by location. Changing this creates a new file storage.
+                      Pool where the file storage is located, for example, `ru-6`. The value cannot be empty or start or end with whitespace. Learn more about available pools in [Product availability by location](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage). Changing this creates a new file storage.
+                    type: string
+                  shareProto:
+                    description: |-
+                      (String) File storage protocol. Available values are NFS and CIFS. Changing this creates a new file storage.
+                      File storage protocol. Available values are `NFS` and `CIFS`. Changing this creates a new file storage.
+                    type: string
+                  shareType:
+                    description: |-
+                      6a for HDD Basic in the ru-6a pool segment. The type also sets the pool segment of the file storage. Not every type is available in every pool segment: see File Storage availability. A UUID is rejected: use the type name. You can retrieve the pool segments with the selectel_filestorage_availability_zones_v2 data source. Learn more about File storage types. Changing this creates a new file storage.
+                      Name of the file storage type. The value cannot be empty or start or end with whitespace. The name format is `<type>.<pool_segment>`, where `<type>` is `basic` for HDD Basic, `universal` for SSD Universal, or `fast` for SSD Fast, for example, `basic.ru-6a` for HDD Basic in the `ru-6a` pool segment. The type also sets the pool segment of the file storage. Not every type is available in every pool segment: see [File Storage availability](https://docs.selectel.ru/en/infrastructure/product-availability-by-location/#file-storage). A UUID is rejected: use the type name. You can retrieve the pool segments with the [selectel_filestorage_availability_zones_v2](https://registry.io/providers/selectel/selectel/latest/docs/data-sources/filestorage_availability_zones_v2) data source. Learn more about [File storage types](https://docs.selectel.ru/en/file-storage/about/about-file-storage/#file-storage-types). Changing this creates a new file storage.
+                    type: string
+                  size:
+                    description: |-
+                      (Number) Size of the file storage in GB. The minimum value is 50. Only increases are supported. Unmount the file storage from all clients before increasing the size and mount it again after.
+                      Size of the file storage in GB. The minimum value is `50`. Only increases are supported. Unmount the file storage from all clients before increasing the size and mount it again after.
+                    type: number
+                  status:
+                    description: |-
+                      (String) Status of the file storage.
+                      Status of the file storage.
+                    type: string
+                  subnetId:
+                    description: |-
+                      (String) Unique identifier of the private subnet of the file storage. The format is a lowercase UUID. A subnet of a cloud network gives access to cloud servers and Managed Kubernetes clusters in the same pool. To connect dedicated servers or servers in other pools, use a subnet connected to a global router: see Connect a File Storage. You can retrieve the subnet ID from the selectel_vpc_network_subnet_v2 resource. Changing this creates a new file storage.
+                      Unique identifier of the private subnet of the file storage. The format is a lowercase UUID. A subnet of a cloud network gives access to cloud servers and Managed Kubernetes clusters in the same pool. To connect dedicated servers or servers in other pools, use a subnet connected to a global router: see [Connect a File Storage](https://docs.selectel.ru/en/file-storage/add/). You can retrieve the subnet ID from the [selectel_vpc_network_subnet_v2](https://registry.io/providers/selectel/selectel/latest/docs/resources/vpc_network_subnet_v2) resource. Changing this creates a new file storage.
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

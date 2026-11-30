@@ -1,0 +1,17 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: IAMGroupMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/iamgroupmembership
+  labels:
+    testing.upbound.io/example-name: group_membership_1
+  name: group-membership-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: group_1
+    userIds:
+    - ${selectel_iam_user_v1.user_1.keystone_id}
+    - ${selectel_iam_serviceuser_v1.serviceuser_1.id}

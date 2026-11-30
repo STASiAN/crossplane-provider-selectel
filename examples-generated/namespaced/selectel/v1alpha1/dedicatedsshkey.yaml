@@ -1,0 +1,13 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DedicatedSSHKey
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dedicatedsshkey
+  labels:
+    testing.upbound.io/example-name: ssh_key_1
+  name: ssh-key-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: ssh_key_1
+    publicKey: ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD...

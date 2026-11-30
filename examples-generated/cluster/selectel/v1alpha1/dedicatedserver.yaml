@@ -1,0 +1,52 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: DedicatedServer
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dedicatedserver
+  labels:
+    testing.upbound.io/example-name: server_1
+  name: server-1
+spec:
+  forProvider:
+    configurationId: ${data.selectel_dedicated_configuration_v1.server_config.configurations[0].id}
+    locationId: ${data.selectel_dedicated_location_v1.server_location.locations[0].id}
+    osHostName: Turing
+    osId: ${data.selectel_dedicated_os_v1.server_os.os[0].id}
+    osPasswordSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    partitionsConfig:
+    - diskPartitions:
+      - mount: /boot
+        raid: first-raid
+        size: 1
+      - mount: swap
+        raid: first-raid
+        sizePercent: 10.5
+      - mount: /
+        raid: first-raid
+        size: -1
+      - fsType: xfs
+        mount: second_folder
+        raid: first-raid
+        size: 400
+      softRaidConfig:
+      - diskType: SSD NVMe M.2
+        level: raid1
+        name: first-raid
+    pricePlanName: 1 day
+    privateSubnetIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    privateSubnetIp: 192.168.100.10
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    publicSubnetId: ${data.selectel_dedicated_public_subnet_v1.subnets.subnets[0].id}
+    sshKeyName: deploy-ed25519
+    timeouts:
+    - create: 80m
+      delete: 5m
+      update: 20m
+    userData: ${file("init-script-dir/init.sh")}

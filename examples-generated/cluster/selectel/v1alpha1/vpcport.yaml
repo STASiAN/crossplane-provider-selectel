@@ -1,0 +1,17 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: VPCPort
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpcport
+  labels:
+    testing.upbound.io/example-name: port_1
+  name: port-1
+spec:
+  forProvider:
+    networkIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: network_1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6

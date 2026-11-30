@@ -1,0 +1,1110 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: dedicatedservers.selectel.m.crossplane.io
+spec:
+  group: selectel.m.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - selectel
+    kind: DedicatedServer
+    listKind: DedicatedServerList
+    plural: dedicatedservers
+    singular: dedicatedserver
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: DedicatedServer is the Schema for the DedicatedServers API. Creates
+          and manages a server in Selectel Dedicated Servers using public API v1.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: DedicatedServerSpec defines the desired state of DedicatedServer
+            properties:
+              forProvider:
+                properties:
+                  addPrivateVlan:
+                    description: Adds a private VLAN to the server. Boolean flag,
+                      the default value is false.
+                    type: boolean
+                  configurationId:
+                    description: Unique identifier of the server configuration. Retrieved
+                      from the dedicated_configuration_v1 data source.
+                    type: string
+                  forceUpdateAdditionalParams:
+                    description: Enables or disables update of operating system parameters
+                      without changing os_id. The operating system parameters are
+                      os_password, user_data, ssh_key, ssh_key_name, partitions_config,
+                      and os_host_name. After updating operating system parameters,
+                      a new operating system will be installed. Installation of a
+                      new operating system will delete all data on the server.
+                    type: boolean
+                  locationId:
+                    description: Pool where the server is located. Retrieved from
+                      the dedicated_location_v1 data source.
+                    type: string
+                  osHostName:
+                    description: Hostname for the server.
+                    type: string
+                  osId:
+                    description: Unique identifier of the operating system to install.
+                      Changing this installs new os on a new server. Installing a
+                      new operating system deletes all data on the server. Retrieved
+                      from the dedicated_os_v1 data source.
+                    type: string
+                  osPasswordSecretRef:
+                    description: —  Password for the operating system user. After
+                      the operating system is installed, a password will be generated
+                      to connect to the server. To get the password, in the Control
+                      panel, go to Products → Dedicated Servers → Server page → Operating
+                      System tab → in the Password field. The password is available
+                      for 24 hours from the start of the operating system installation
+                      or configuration change. If you forget the server password,
+                      you can reset and restore it.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  partitionsConfig:
+                    description: Configuration for disk partitions. Learn more about
+                      disk partitioning in the Install the OS by auto-installation.
+                    items:
+                      properties:
+                        diskConfig:
+                          description: Configuration for individual disks without
+                            RAID. You can add configurations for multiple disks –
+                            each configuration in a separate block.
+                          items:
+                            properties:
+                              diskType:
+                                description: Type of disks to use in the RAID. Available
+                                  values are SSD, NVMe, HDD.
+                                type: string
+                              name:
+                                description: Name of the RAID array.
+                                type: string
+                            type: object
+                          type: array
+                        diskPartitions:
+                          description: Configuration for disk partitions. You can
+                            add configurations for multiple disk partitions – each
+                            configuration in a separate block.
+                          items:
+                            properties:
+                              diskName:
+                                description: Name of the disk on which to create the
+                                  partition. RAID is not used.
+                                type: string
+                              fsType:
+                                description: Filesystem type for the partition. Available
+                                  file system types are swap, ext4, ext3, and xfs.
+                                  The default value is ext4 for /, ext3 for /boot,
+                                  swap for swap partition.
+                                type: string
+                              mount:
+                                description: Mount point for a partition. Required
+                                  mount points are /, /boot, swap. You can use additional
+                                  mount points, for example, /data.
+                                type: string
+                              raid:
+                                description: RAID array name on which to create the
+                                  partition. Required only when using RAID.
+                                type: string
+                              size:
+                                description: Size of the partition in GB. Use either
+                                  size or size_percent. To use all the remaining space
+                                  for the partition, specify -1.
+                                type: number
+                              sizePercent:
+                                description: Size of the partition in percent (0-100).
+                                  Use either size or size_percent.
+                                type: number
+                            type: object
+                          type: array
+                        softRaidConfig:
+                          description: Configuration for software RAID. You can add
+                            configurations for multiple RAID arrays – each configuration
+                            in a separate block. Creating multiple arrays requires
+                            4 or more disks.
+                          items:
+                            properties:
+                              count:
+                                description: 'Number of disks to use in the RAID array.
+                                  If not specified, the minimum number of disks depends
+                                  on the selected RAID level: 2 — for RAID0 and RAID1,
+                                  4 — for RAID10.'
+                                format: int64
+                                type: integer
+                              diskType:
+                                description: Type of disks to use in the RAID. Available
+                                  values are SSD, NVMe, HDD.
+                                type: string
+                              level:
+                                description: RAID level. Available values are raid0,
+                                  raid1, and raid10.
+                                type: string
+                              name:
+                                description: Name of the RAID array.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  powerState:
+                    description: 'Power state of the server. Available values are
+                      on, off, and reboot. The default value is on. Cannot be set
+                      during server creation — servers are always created in the on
+                      state. Use power_state only for updating an existing server''s
+                      power state. Changing power_state is mutually exclusive with
+                      changes of arguments: os_id, os_password, ssh_key, ssh_key_name,
+                      partitions_config, user_data, os_host_name and force_update_additional_params.'
+                    type: string
+                  pricePlanName:
+                    description: The name of the price plan. Available tariff plans
+                      are 1 day, 1 month, 3 months, 6 months, 12 months, and 12 months
+                      • monthly payment. Learn more about tariff plans in the Payment
+                      model and prices of a dedicated server.
+                    type: string
+                  privateSubnet:
+                    type: string
+                  privateSubnetId:
+                    description: Unique identifier of the private subnet to connect
+                      to the server. Retrieved from the selectel_dedicated_private_subnet_v1
+                      data source
+                    type: string
+                  privateSubnetIdRef:
+                    description: Reference to a DedicatedPrivateSubnet in selectel
+                      to populate privateSubnetId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  privateSubnetIdSelector:
+                    description: Selector for a DedicatedPrivateSubnet in selectel
+                      to populate privateSubnetId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  privateSubnetIp:
+                    description: Private IP address to assign to the server within
+                      the private subnet. Must be used together with private_subnet_id.
+                    type: string
+                  projectId:
+                    description: Unique identifier of the associated project. Retrieved
+                      from the selectel_vpc_project_v2 resource. Learn more about
+                      Projects.
+                    type: string
+                  projectIdRef:
+                    description: Reference to a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  projectIdSelector:
+                    description: Selector for a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  publicSubnetId:
+                    description: Unique identifier of the public subnet to connect
+                      to the server. Retrieved from the selectel_dedicated_public_subnet_v1
+                      data source.
+                    type: string
+                  publicSubnetIp:
+                    description: Public IP address to assign to the server within
+                      the public subnet.
+                    type: string
+                  sshKey:
+                    description: The public SSH key to be added to the server.
+                    type: string
+                  sshKeyName:
+                    description: Name of an existing SSH key to be added to the server.
+                      Learn more about add a public SSH key to the SSH key repository
+                      in the Create and host an SSH key on a dedicated server.
+                    type: string
+                  userData:
+                    description: Custom configuration settings that automate perform
+                      common tasks or execute server setup scripts, reducing the time
+                      required to configure and deploy your infrastructure. Learn
+                      more about user data in the User data on a dedicated server.
+                    type: string
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  addPrivateVlan:
+                    description: Adds a private VLAN to the server. Boolean flag,
+                      the default value is false.
+                    type: boolean
+                  configurationId:
+                    description: Unique identifier of the server configuration. Retrieved
+                      from the dedicated_configuration_v1 data source.
+                    type: string
+                  forceUpdateAdditionalParams:
+                    description: Enables or disables update of operating system parameters
+                      without changing os_id. The operating system parameters are
+                      os_password, user_data, ssh_key, ssh_key_name, partitions_config,
+                      and os_host_name. After updating operating system parameters,
+                      a new operating system will be installed. Installation of a
+                      new operating system will delete all data on the server.
+                    type: boolean
+                  locationId:
+                    description: Pool where the server is located. Retrieved from
+                      the dedicated_location_v1 data source.
+                    type: string
+                  osHostName:
+                    description: Hostname for the server.
+                    type: string
+                  osId:
+                    description: Unique identifier of the operating system to install.
+                      Changing this installs new os on a new server. Installing a
+                      new operating system deletes all data on the server. Retrieved
+                      from the dedicated_os_v1 data source.
+                    type: string
+                  osPasswordSecretRef:
+                    description: —  Password for the operating system user. After
+                      the operating system is installed, a password will be generated
+                      to connect to the server. To get the password, in the Control
+                      panel, go to Products → Dedicated Servers → Server page → Operating
+                      System tab → in the Password field. The password is available
+                      for 24 hours from the start of the operating system installation
+                      or configuration change. If you forget the server password,
+                      you can reset and restore it.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  partitionsConfig:
+                    description: Configuration for disk partitions. Learn more about
+                      disk partitioning in the Install the OS by auto-installation.
+                    items:
+                      properties:
+                        diskConfig:
+                          description: Configuration for individual disks without
+                            RAID. You can add configurations for multiple disks –
+                            each configuration in a separate block.
+                          items:
+                            properties:
+                              diskType:
+                                description: Type of disks to use in the RAID. Available
+                                  values are SSD, NVMe, HDD.
+                                type: string
+                              name:
+                                description: Name of the RAID array.
+                                type: string
+                            type: object
+                          type: array
+                        diskPartitions:
+                          description: Configuration for disk partitions. You can
+                            add configurations for multiple disk partitions – each
+                            configuration in a separate block.
+                          items:
+                            properties:
+                              diskName:
+                                description: Name of the disk on which to create the
+                                  partition. RAID is not used.
+                                type: string
+                              fsType:
+                                description: Filesystem type for the partition. Available
+                                  file system types are swap, ext4, ext3, and xfs.
+                                  The default value is ext4 for /, ext3 for /boot,
+                                  swap for swap partition.
+                                type: string
+                              mount:
+                                description: Mount point for a partition. Required
+                                  mount points are /, /boot, swap. You can use additional
+                                  mount points, for example, /data.
+                                type: string
+                              raid:
+                                description: RAID array name on which to create the
+                                  partition. Required only when using RAID.
+                                type: string
+                              size:
+                                description: Size of the partition in GB. Use either
+                                  size or size_percent. To use all the remaining space
+                                  for the partition, specify -1.
+                                type: number
+                              sizePercent:
+                                description: Size of the partition in percent (0-100).
+                                  Use either size or size_percent.
+                                type: number
+                            type: object
+                          type: array
+                        softRaidConfig:
+                          description: Configuration for software RAID. You can add
+                            configurations for multiple RAID arrays – each configuration
+                            in a separate block. Creating multiple arrays requires
+                            4 or more disks.
+                          items:
+                            properties:
+                              count:
+                                description: 'Number of disks to use in the RAID array.
+                                  If not specified, the minimum number of disks depends
+                                  on the selected RAID level: 2 — for RAID0 and RAID1,
+                                  4 — for RAID10.'
+                                format: int64
+                                type: integer
+                              diskType:
+                                description: Type of disks to use in the RAID. Available
+                                  values are SSD, NVMe, HDD.
+                                type: string
+                              level:
+                                description: RAID level. Available values are raid0,
+                                  raid1, and raid10.
+                                type: string
+                              name:
+                                description: Name of the RAID array.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  powerState:
+                    description: 'Power state of the server. Available values are
+                      on, off, and reboot. The default value is on. Cannot be set
+                      during server creation — servers are always created in the on
+                      state. Use power_state only for updating an existing server''s
+                      power state. Changing power_state is mutually exclusive with
+                      changes of arguments: os_id, os_password, ssh_key, ssh_key_name,
+                      partitions_config, user_data, os_host_name and force_update_additional_params.'
+                    type: string
+                  pricePlanName:
+                    description: The name of the price plan. Available tariff plans
+                      are 1 day, 1 month, 3 months, 6 months, 12 months, and 12 months
+                      • monthly payment. Learn more about tariff plans in the Payment
+                      model and prices of a dedicated server.
+                    type: string
+                  privateSubnet:
+                    type: string
+                  privateSubnetId:
+                    description: Unique identifier of the private subnet to connect
+                      to the server. Retrieved from the selectel_dedicated_private_subnet_v1
+                      data source
+                    type: string
+                  privateSubnetIdRef:
+                    description: Reference to a DedicatedPrivateSubnet in selectel
+                      to populate privateSubnetId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  privateSubnetIdSelector:
+                    description: Selector for a DedicatedPrivateSubnet in selectel
+                      to populate privateSubnetId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  privateSubnetIp:
+                    description: Private IP address to assign to the server within
+                      the private subnet. Must be used together with private_subnet_id.
+                    type: string
+                  projectId:
+                    description: Unique identifier of the associated project. Retrieved
+                      from the selectel_vpc_project_v2 resource. Learn more about
+                      Projects.
+                    type: string
+                  projectIdRef:
+                    description: Reference to a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  projectIdSelector:
+                    description: Selector for a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  publicSubnetId:
+                    description: Unique identifier of the public subnet to connect
+                      to the server. Retrieved from the selectel_dedicated_public_subnet_v1
+                      data source.
+                    type: string
+                  publicSubnetIp:
+                    description: Public IP address to assign to the server within
+                      the public subnet.
+                    type: string
+                  sshKey:
+                    description: The public SSH key to be added to the server.
+                    type: string
+                  sshKeyName:
+                    description: Name of an existing SSH key to be added to the server.
+                      Learn more about add a public SSH key to the SSH key repository
+                      in the Create and host an SSH key on a dedicated server.
+                    type: string
+                  userData:
+                    description: Custom configuration settings that automate perform
+                      common tasks or execute server setup scripts, reducing the time
+                      required to configure and deploy your infrastructure. Learn
+                      more about user data in the User data on a dedicated server.
+                    type: string
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.configurationId is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.configurationId)
+                || (has(self.initProvider) && has(self.initProvider.configurationId))'
+            - message: spec.forProvider.locationId is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.locationId)
+                || (has(self.initProvider) && has(self.initProvider.locationId))'
+            - message: spec.forProvider.osId is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.osId)
+                || (has(self.initProvider) && has(self.initProvider.osId))'
+            - message: spec.forProvider.pricePlanName is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.pricePlanName)
+                || (has(self.initProvider) && has(self.initProvider.pricePlanName))'
+          status:
+            description: DedicatedServerStatus defines the observed state of DedicatedServer.
+            properties:
+              atProvider:
+                properties:
+                  addPrivateVlan:
+                    description: Adds a private VLAN to the server. Boolean flag,
+                      the default value is false.
+                    type: boolean
+                  configurationId:
+                    description: Unique identifier of the server configuration. Retrieved
+                      from the dedicated_configuration_v1 data source.
+                    type: string
+                  forceUpdateAdditionalParams:
+                    description: Enables or disables update of operating system parameters
+                      without changing os_id. The operating system parameters are
+                      os_password, user_data, ssh_key, ssh_key_name, partitions_config,
+                      and os_host_name. After updating operating system parameters,
+                      a new operating system will be installed. Installation of a
+                      new operating system will delete all data on the server.
+                    type: boolean
+                  id:
+                    description: Unique identifier of the server.
+                    type: string
+                  locationId:
+                    description: Pool where the server is located. Retrieved from
+                      the dedicated_location_v1 data source.
+                    type: string
+                  osHostName:
+                    description: Hostname for the server.
+                    type: string
+                  osId:
+                    description: Unique identifier of the operating system to install.
+                      Changing this installs new os on a new server. Installing a
+                      new operating system deletes all data on the server. Retrieved
+                      from the dedicated_os_v1 data source.
+                    type: string
+                  partitionsConfig:
+                    description: Configuration for disk partitions. Learn more about
+                      disk partitioning in the Install the OS by auto-installation.
+                    items:
+                      properties:
+                        diskConfig:
+                          description: Configuration for individual disks without
+                            RAID. You can add configurations for multiple disks –
+                            each configuration in a separate block.
+                          items:
+                            properties:
+                              diskType:
+                                description: Type of disks to use in the RAID. Available
+                                  values are SSD, NVMe, HDD.
+                                type: string
+                              name:
+                                description: Name of the RAID array.
+                                type: string
+                            type: object
+                          type: array
+                        diskPartitions:
+                          description: Configuration for disk partitions. You can
+                            add configurations for multiple disk partitions – each
+                            configuration in a separate block.
+                          items:
+                            properties:
+                              diskName:
+                                description: Name of the disk on which to create the
+                                  partition. RAID is not used.
+                                type: string
+                              fsType:
+                                description: Filesystem type for the partition. Available
+                                  file system types are swap, ext4, ext3, and xfs.
+                                  The default value is ext4 for /, ext3 for /boot,
+                                  swap for swap partition.
+                                type: string
+                              mount:
+                                description: Mount point for a partition. Required
+                                  mount points are /, /boot, swap. You can use additional
+                                  mount points, for example, /data.
+                                type: string
+                              raid:
+                                description: RAID array name on which to create the
+                                  partition. Required only when using RAID.
+                                type: string
+                              size:
+                                description: Size of the partition in GB. Use either
+                                  size or size_percent. To use all the remaining space
+                                  for the partition, specify -1.
+                                type: number
+                              sizePercent:
+                                description: Size of the partition in percent (0-100).
+                                  Use either size or size_percent.
+                                type: number
+                            type: object
+                          type: array
+                        softRaidConfig:
+                          description: Configuration for software RAID. You can add
+                            configurations for multiple RAID arrays – each configuration
+                            in a separate block. Creating multiple arrays requires
+                            4 or more disks.
+                          items:
+                            properties:
+                              count:
+                                description: 'Number of disks to use in the RAID array.
+                                  If not specified, the minimum number of disks depends
+                                  on the selected RAID level: 2 — for RAID0 and RAID1,
+                                  4 — for RAID10.'
+                                format: int64
+                                type: integer
+                              diskType:
+                                description: Type of disks to use in the RAID. Available
+                                  values are SSD, NVMe, HDD.
+                                type: string
+                              level:
+                                description: RAID level. Available values are raid0,
+                                  raid1, and raid10.
+                                type: string
+                              name:
+                                description: Name of the RAID array.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  powerState:
+                    description: 'Power state of the server. Available values are
+                      on, off, and reboot. The default value is on. Cannot be set
+                      during server creation — servers are always created in the on
+                      state. Use power_state only for updating an existing server''s
+                      power state. Changing power_state is mutually exclusive with
+                      changes of arguments: os_id, os_password, ssh_key, ssh_key_name,
+                      partitions_config, user_data, os_host_name and force_update_additional_params.'
+                    type: string
+                  pricePlanName:
+                    description: The name of the price plan. Available tariff plans
+                      are 1 day, 1 month, 3 months, 6 months, 12 months, and 12 months
+                      • monthly payment. Learn more about tariff plans in the Payment
+                      model and prices of a dedicated server.
+                    type: string
+                  privateIp:
+                    description: Private IP address of the server.
+                    type: string
+                  privateSubnet:
+                    type: string
+                  privateSubnetId:
+                    description: Unique identifier of the private subnet to connect
+                      to the server. Retrieved from the selectel_dedicated_private_subnet_v1
+                      data source
+                    type: string
+                  privateSubnetIp:
+                    description: Private IP address to assign to the server within
+                      the private subnet. Must be used together with private_subnet_id.
+                    type: string
+                  privateVlan:
+                    description: Unique identifier of the VLAN of the private subnet
+                      assigned to the server. Returned when a private VLAN is configured
+                      or created for the server.
+                    format: int64
+                    type: integer
+                  projectId:
+                    description: Unique identifier of the associated project. Retrieved
+                      from the selectel_vpc_project_v2 resource. Learn more about
+                      Projects.
+                    type: string
+                  publicIp:
+                    description: Public IP address of the server.
+                    type: string
+                  publicSubnetId:
+                    description: Unique identifier of the public subnet to connect
+                      to the server. Retrieved from the selectel_dedicated_public_subnet_v1
+                      data source.
+                    type: string
+                  publicSubnetIp:
+                    description: Public IP address to assign to the server within
+                      the public subnet.
+                    type: string
+                  sshKey:
+                    description: The public SSH key to be added to the server.
+                    type: string
+                  sshKeyName:
+                    description: Name of an existing SSH key to be added to the server.
+                      Learn more about add a public SSH key to the SSH key repository
+                      in the Create and host an SSH key on a dedicated server.
+                    type: string
+                  userData:
+                    description: Custom configuration settings that automate perform
+                      common tasks or execute server setup scripts, reducing the time
+                      required to configure and deploy your infrastructure. Learn
+                      more about user data in the User data on a dedicated server.
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -1,0 +1,15 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: GlobalRouter
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/globalrouter
+  labels:
+    testing.upbound.io/example-name: global_router_1
+  name: global-router-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: test_router
+    tags:
+    - blue
+    - red

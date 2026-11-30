@@ -1,0 +1,20 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: VPCRBACPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpcrbacpolicy
+  labels:
+    testing.upbound.io/example-name: rbac_1
+  name: rbac-1
+spec:
+  forProvider:
+    action: access_as_shared
+    objectId: ${selectel_vpc_network_v2.network_1.id}
+    objectType: network
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6
+    targetProjectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_2

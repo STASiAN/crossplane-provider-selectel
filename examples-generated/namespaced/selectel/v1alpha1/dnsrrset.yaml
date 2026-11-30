@@ -1,0 +1,22 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DNSRRSet
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dnsrrset
+  labels:
+    testing.upbound.io/example-name: a_rrset_1
+  name: a-rrset-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example.com.
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    records:
+    - content: 127.0.0.1
+    ttl: 60
+    type: A
+    zoneIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: zone_1

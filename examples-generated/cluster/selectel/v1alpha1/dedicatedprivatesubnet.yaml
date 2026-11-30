@@ -1,0 +1,13 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: DedicatedPrivateSubnet
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dedicatedprivatesubnet
+  labels:
+    testing.upbound.io/example-name: subnet_1
+  name: subnet-1
+spec:
+  forProvider:
+    locationId: ${data.selectel_dedicated_location_v1.server_location.locations[0].id}
+    subnet: 192.168.100.0/24
+    vlan: "1000"

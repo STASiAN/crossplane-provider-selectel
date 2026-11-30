@@ -1,0 +1,15 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: IAMGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/iamgroup
+  labels:
+    testing.upbound.io/example-name: group_1
+  name: group-1
+spec:
+  forProvider:
+    description: My test group
+    name: My group
+    role:
+    - roleName: member
+      scope: account

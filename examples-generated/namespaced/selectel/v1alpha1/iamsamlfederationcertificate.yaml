@@ -1,0 +1,17 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: IAMSAMLFederationCertificate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/iamsamlfederationcertificate
+  labels:
+    testing.upbound.io/example-name: certificate
+  name: certificate
+  namespace: crossplane-system
+spec:
+  forProvider:
+    data: ${file("${path.module}/federation_cert.crt")}
+    description: simple description
+    federationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: federation_1
+    name: certificate name

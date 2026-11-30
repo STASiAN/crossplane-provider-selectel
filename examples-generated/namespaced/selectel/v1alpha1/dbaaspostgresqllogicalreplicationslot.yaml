@@ -1,0 +1,22 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: DBaaSPostgreSQLLogicalReplicationSlot
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaaspostgresqllogicalreplicationslot
+  labels:
+    testing.upbound.io/example-name: slot_1
+  name: slot-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    databaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: database_1
+    datastoreIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: cluster_1
+    name: test_slot
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3

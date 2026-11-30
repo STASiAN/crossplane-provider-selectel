@@ -1,0 +1,1172 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: mksclusters.selectel.crossplane.io
+spec:
+  group: selectel.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - selectel
+    kind: MKSCluster
+    listKind: MKSClusterList
+    plural: mksclusters
+    singular: mkscluster
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: MKSCluster is the Schema for the MKSClusters API. Creates and
+          manages a cluster in Selectel Managed Kubernetes using public API v1.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: MKSClusterSpec defines the desired state of MKSCluster
+            properties:
+              deletionPolicy:
+                default: Delete
+                description: |-
+                  DeletionPolicy specifies what will happen to the underlying external
+                  when this managed resource is deleted - either "Delete" or "Orphan" the
+                  external resource.
+                  This field is planned to be deprecated in favor of the ManagementPolicies
+                  field in a future release. Currently, both could be set independently and
+                  non-default values would be honored if the feature flag is enabled.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                enum:
+                - Orphan
+                - Delete
+                type: string
+              forProvider:
+                properties:
+                  admissionControllers:
+                    description: Enables or disables admission controllers for the
+                      cluster. You can retrieve the list of available admission controllers
+                      with the selectel_mks_admission_controllers_v1 data source.
+                      Learn more about Admission controllers.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  clusterType:
+                    description: |-
+                      Cluster type. Changing this creates a new cluster.
+                      The type of the cluster. Supported values: BASIC, HIGH_AVAILABILITY, HIGH_AVAILABILITY_MULTI_AZ. If not specified, it is inferred from the zonal argument.
+                    type: string
+                  cniCiliumSettings:
+                    description: Settings for the Cilium CNI. Changing this creates
+                      a new cluster. Can be set only when cni_type is CILIUM.
+                    items:
+                      properties:
+                        envoyDaemonset:
+                          description: Enables Envoy DaemonSet for Cilium CNI. Boolean
+                            flag. The default value is true.
+                          type: boolean
+                        hubbleRelay:
+                          description: Enables Hubble Relay for Cilium CNI. Boolean
+                            flag. The default value is true.
+                          type: boolean
+                      type: object
+                    type: array
+                  cniType:
+                    description: Type of CNI used by the cluster. Changing this creates
+                      a new cluster. Available values are CALICO and CILIUM. The default
+                      value is CALICO.
+                    type: string
+                  enableAuditLogs:
+                    description: Enables or disables collection of audit logs. Learn
+                      how to configure export of audit logs to a logging system.
+                    type: boolean
+                  enableAutorepair:
+                    description: Enables or disables node auto-repairing (worker nodes
+                      are automatically restarted). Auto-repairing is not available
+                      if you have one worker node. After auto-repairing, all data
+                      on the boot volumes are deleted. Boolean flag, the default value
+                      is true. Learn more about Nodes auto-repairing.
+                    type: boolean
+                  enablePatchVersionAutoUpgrade:
+                    description: Enables or disables auto-upgrading of the cluster
+                      to the latest available Kubernetes patch version during the
+                      maintenance window. Boolean flag, the default value is true.
+                      Must be set to false for basic clusters when cluster_type is
+                      BASIC. Learn more about Patch versions auto-upgrading.
+                    type: boolean
+                  enablePodSecurityPolicy:
+                    type: boolean
+                  featureGates:
+                    description: Enables or disables feature gates for the cluster.
+                      You can retrieve the list of available feature gates with the
+                      selectel_mks_feature_gates_v1 data source. Learn more about
+                      Feature gates.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  kubeVersion:
+                    description: Kubernetes version of the cluster. Changing this
+                      upgrades the cluster version. You can retrieve information about
+                      the Kubernetes versions with the selectel_mks_kube_versions_v1
+                      data source.
+                    type: string
+                  maintenanceWindowStart:
+                    description: Time in UTC when maintenance in the cluster starts.
+                      The format is hh:mm:ss. Learn more about the Maintenance window.
+                    type: string
+                  name:
+                    description: 'Cluster name. Changing this creates a new cluster.
+                      The cluster name is included into the names of the cluster entities:
+                      node groups, nodes, load balancers, networks, and volumes.'
+                    type: string
+                  networkId:
+                    description: Unique identifier of the associated OpenStack network.
+                      Changing this creates a new cluster. Learn more about the openstack_networking_network_v2
+                      resource in the official OpenStack documentation.
+                    type: string
+                  networkIdRef:
+                    description: Reference to a VPCNetwork in selectel to populate
+                      networkId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  networkIdSelector:
+                    description: Selector for a VPCNetwork in selectel to populate
+                      networkId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  oidc:
+                    description: Connects an OpenID Connect (OIDC) provider to the
+                      cluster. Learn how to configure the OIDC provider in the cluster.
+                    items:
+                      properties:
+                        caCerts:
+                          description: Certificate in PEM format for the CA that signed
+                            your identity provider's web certificate. Optional if
+                            the certificate is issued by the public CA that Ubuntu
+                            by default considers trustworthy. Learn more about Access
+                            to the cluster through an OIDC provider.
+                          type: string
+                        clientId:
+                          description: Service identifier issued by the OIDC provider
+                            and used in authentication requests to the resources.
+                          type: string
+                        enabled:
+                          description: Enables or disables authentication with OpenID
+                            Connect in the cluster.
+                          type: boolean
+                        groupsClaim:
+                          description: JWT claim to use as the user's group. The default
+                            value is groups.
+                          type: string
+                        issuerUrl:
+                          description: URL of the OIDC provider used to authenticate
+                            users who request access to the cluster. The link must
+                            start with https://.
+                          type: string
+                        providerName:
+                          description: Name of the connection that you create. The
+                            name is only for identification purposes.
+                          type: string
+                        usernameClaim:
+                          description: JWT claim to use as the username. The default
+                            value is sub. The content of the claim must be a unique
+                            identifier of the end user.
+                          type: string
+                      type: object
+                    type: array
+                  privateKubeApi:
+                    description: Specifies if Kube API is available from the Internet.
+                      Changing this creates a new cluster.
+                    type: boolean
+                  projectId:
+                    description: Unique identifier of the associated project. Changing
+                      this creates a new cluster. Retrieved from the selectel_vpc_project_v2
+                      resource. Learn more about Projects.
+                    type: string
+                  projectIdRef:
+                    description: Reference to a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  projectIdSelector:
+                    description: Selector for a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  region:
+                    description: Pool where the cluster is located, for example, ru-7.
+                      Changing this creates a new cluster. Learn more about available
+                      pools in the Availability matrix.
+                    type: string
+                  subnetId:
+                    description: Unique identifier of the associated OpenStack subnet.
+                      Changing this creates a new cluster. Learn more about the openstack_networking_subnet_v2
+                      resource in the official OpenStack documentation.
+                    type: string
+                  subnetIdRef:
+                    description: Reference to a VPCNetworkSubnet in selectel to populate
+                      subnetId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  subnetIdSelector:
+                    description: Selector for a VPCNetworkSubnet in selectel to populate
+                      subnetId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  zonal:
+                    description: (Deprecated) Remove this argument as it is no longer
+                      in use and will be removed in the next major version of the
+                      provider. To manage a cluster type, use a cluster_type argument.
+                    type: boolean
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  admissionControllers:
+                    description: Enables or disables admission controllers for the
+                      cluster. You can retrieve the list of available admission controllers
+                      with the selectel_mks_admission_controllers_v1 data source.
+                      Learn more about Admission controllers.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  clusterType:
+                    description: |-
+                      Cluster type. Changing this creates a new cluster.
+                      The type of the cluster. Supported values: BASIC, HIGH_AVAILABILITY, HIGH_AVAILABILITY_MULTI_AZ. If not specified, it is inferred from the zonal argument.
+                    type: string
+                  cniCiliumSettings:
+                    description: Settings for the Cilium CNI. Changing this creates
+                      a new cluster. Can be set only when cni_type is CILIUM.
+                    items:
+                      properties:
+                        envoyDaemonset:
+                          description: Enables Envoy DaemonSet for Cilium CNI. Boolean
+                            flag. The default value is true.
+                          type: boolean
+                        hubbleRelay:
+                          description: Enables Hubble Relay for Cilium CNI. Boolean
+                            flag. The default value is true.
+                          type: boolean
+                      type: object
+                    type: array
+                  cniType:
+                    description: Type of CNI used by the cluster. Changing this creates
+                      a new cluster. Available values are CALICO and CILIUM. The default
+                      value is CALICO.
+                    type: string
+                  enableAuditLogs:
+                    description: Enables or disables collection of audit logs. Learn
+                      how to configure export of audit logs to a logging system.
+                    type: boolean
+                  enableAutorepair:
+                    description: Enables or disables node auto-repairing (worker nodes
+                      are automatically restarted). Auto-repairing is not available
+                      if you have one worker node. After auto-repairing, all data
+                      on the boot volumes are deleted. Boolean flag, the default value
+                      is true. Learn more about Nodes auto-repairing.
+                    type: boolean
+                  enablePatchVersionAutoUpgrade:
+                    description: Enables or disables auto-upgrading of the cluster
+                      to the latest available Kubernetes patch version during the
+                      maintenance window. Boolean flag, the default value is true.
+                      Must be set to false for basic clusters when cluster_type is
+                      BASIC. Learn more about Patch versions auto-upgrading.
+                    type: boolean
+                  enablePodSecurityPolicy:
+                    type: boolean
+                  featureGates:
+                    description: Enables or disables feature gates for the cluster.
+                      You can retrieve the list of available feature gates with the
+                      selectel_mks_feature_gates_v1 data source. Learn more about
+                      Feature gates.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  kubeVersion:
+                    description: Kubernetes version of the cluster. Changing this
+                      upgrades the cluster version. You can retrieve information about
+                      the Kubernetes versions with the selectel_mks_kube_versions_v1
+                      data source.
+                    type: string
+                  maintenanceWindowStart:
+                    description: Time in UTC when maintenance in the cluster starts.
+                      The format is hh:mm:ss. Learn more about the Maintenance window.
+                    type: string
+                  name:
+                    description: 'Cluster name. Changing this creates a new cluster.
+                      The cluster name is included into the names of the cluster entities:
+                      node groups, nodes, load balancers, networks, and volumes.'
+                    type: string
+                  networkId:
+                    description: Unique identifier of the associated OpenStack network.
+                      Changing this creates a new cluster. Learn more about the openstack_networking_network_v2
+                      resource in the official OpenStack documentation.
+                    type: string
+                  networkIdRef:
+                    description: Reference to a VPCNetwork in selectel to populate
+                      networkId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  networkIdSelector:
+                    description: Selector for a VPCNetwork in selectel to populate
+                      networkId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  oidc:
+                    description: Connects an OpenID Connect (OIDC) provider to the
+                      cluster. Learn how to configure the OIDC provider in the cluster.
+                    items:
+                      properties:
+                        caCerts:
+                          description: Certificate in PEM format for the CA that signed
+                            your identity provider's web certificate. Optional if
+                            the certificate is issued by the public CA that Ubuntu
+                            by default considers trustworthy. Learn more about Access
+                            to the cluster through an OIDC provider.
+                          type: string
+                        clientId:
+                          description: Service identifier issued by the OIDC provider
+                            and used in authentication requests to the resources.
+                          type: string
+                        enabled:
+                          description: Enables or disables authentication with OpenID
+                            Connect in the cluster.
+                          type: boolean
+                        groupsClaim:
+                          description: JWT claim to use as the user's group. The default
+                            value is groups.
+                          type: string
+                        issuerUrl:
+                          description: URL of the OIDC provider used to authenticate
+                            users who request access to the cluster. The link must
+                            start with https://.
+                          type: string
+                        providerName:
+                          description: Name of the connection that you create. The
+                            name is only for identification purposes.
+                          type: string
+                        usernameClaim:
+                          description: JWT claim to use as the username. The default
+                            value is sub. The content of the claim must be a unique
+                            identifier of the end user.
+                          type: string
+                      type: object
+                    type: array
+                  privateKubeApi:
+                    description: Specifies if Kube API is available from the Internet.
+                      Changing this creates a new cluster.
+                    type: boolean
+                  projectId:
+                    description: Unique identifier of the associated project. Changing
+                      this creates a new cluster. Retrieved from the selectel_vpc_project_v2
+                      resource. Learn more about Projects.
+                    type: string
+                  projectIdRef:
+                    description: Reference to a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  projectIdSelector:
+                    description: Selector for a VPCProject in selectel to populate
+                      projectId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  region:
+                    description: Pool where the cluster is located, for example, ru-7.
+                      Changing this creates a new cluster. Learn more about available
+                      pools in the Availability matrix.
+                    type: string
+                  subnetId:
+                    description: Unique identifier of the associated OpenStack subnet.
+                      Changing this creates a new cluster. Learn more about the openstack_networking_subnet_v2
+                      resource in the official OpenStack documentation.
+                    type: string
+                  subnetIdRef:
+                    description: Reference to a VPCNetworkSubnet in selectel to populate
+                      subnetId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  subnetIdSelector:
+                    description: Selector for a VPCNetworkSubnet in selectel to populate
+                      subnetId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  zonal:
+                    description: (Deprecated) Remove this argument as it is no longer
+                      in use and will be removed in the next major version of the
+                      provider. To manage a cluster type, use a cluster_type argument.
+                    type: boolean
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  This field is planned to replace the DeletionPolicy field in a future
+                  release. Currently, both could be set independently and non-default
+                  values would be honored if the feature flag is enabled. If both are
+                  custom, the DeletionPolicy field will be ignored.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                  policy:
+                    description: Policies for referencing.
+                    properties:
+                      resolution:
+                        default: Required
+                        description: |-
+                          Resolution specifies whether resolution of this reference is required.
+                          The default is 'Required', which means the reconcile will fail if the
+                          reference cannot be resolved. 'Optional' means this reference will be
+                          a no-op if it cannot be resolved.
+                        enum:
+                        - Required
+                        - Optional
+                        type: string
+                      resolve:
+                        description: |-
+                          Resolve specifies when this reference should be resolved. The default
+                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                          the corresponding field is not present. Use 'Always' to resolve the
+                          reference on every reconcile.
+                        enum:
+                        - Always
+                        - IfNotPresent
+                        type: string
+                    type: object
+                required:
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                  namespace:
+                    description: Namespace of the secret.
+                    type: string
+                required:
+                - name
+                - namespace
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.kubeVersion is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.kubeVersion)
+                || (has(self.initProvider) && has(self.initProvider.kubeVersion))'
+            - message: spec.forProvider.name is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.name)
+                || (has(self.initProvider) && has(self.initProvider.name))'
+            - message: spec.forProvider.region is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.region)
+                || (has(self.initProvider) && has(self.initProvider.region))'
+          status:
+            description: MKSClusterStatus defines the observed state of MKSCluster.
+            properties:
+              atProvider:
+                properties:
+                  admissionControllers:
+                    description: Enables or disables admission controllers for the
+                      cluster. You can retrieve the list of available admission controllers
+                      with the selectel_mks_admission_controllers_v1 data source.
+                      Learn more about Admission controllers.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  clusterType:
+                    description: |-
+                      Cluster type. Changing this creates a new cluster.
+                      The type of the cluster. Supported values: BASIC, HIGH_AVAILABILITY, HIGH_AVAILABILITY_MULTI_AZ. If not specified, it is inferred from the zonal argument.
+                    type: string
+                  cniCiliumSettings:
+                    description: Settings for the Cilium CNI. Changing this creates
+                      a new cluster. Can be set only when cni_type is CILIUM.
+                    items:
+                      properties:
+                        envoyDaemonset:
+                          description: Enables Envoy DaemonSet for Cilium CNI. Boolean
+                            flag. The default value is true.
+                          type: boolean
+                        hubbleRelay:
+                          description: Enables Hubble Relay for Cilium CNI. Boolean
+                            flag. The default value is true.
+                          type: boolean
+                      type: object
+                    type: array
+                  cniType:
+                    description: Type of CNI used by the cluster. Changing this creates
+                      a new cluster. Available values are CALICO and CILIUM. The default
+                      value is CALICO.
+                    type: string
+                  enableAuditLogs:
+                    description: Enables or disables collection of audit logs. Learn
+                      how to configure export of audit logs to a logging system.
+                    type: boolean
+                  enableAutorepair:
+                    description: Enables or disables node auto-repairing (worker nodes
+                      are automatically restarted). Auto-repairing is not available
+                      if you have one worker node. After auto-repairing, all data
+                      on the boot volumes are deleted. Boolean flag, the default value
+                      is true. Learn more about Nodes auto-repairing.
+                    type: boolean
+                  enablePatchVersionAutoUpgrade:
+                    description: Enables or disables auto-upgrading of the cluster
+                      to the latest available Kubernetes patch version during the
+                      maintenance window. Boolean flag, the default value is true.
+                      Must be set to false for basic clusters when cluster_type is
+                      BASIC. Learn more about Patch versions auto-upgrading.
+                    type: boolean
+                  enablePodSecurityPolicy:
+                    type: boolean
+                  featureGates:
+                    description: Enables or disables feature gates for the cluster.
+                      You can retrieve the list of available feature gates with the
+                      selectel_mks_feature_gates_v1 data source. Learn more about
+                      Feature gates.
+                    items:
+                      type: string
+                    type: array
+                    x-kubernetes-list-type: set
+                  id:
+                    type: string
+                  kubeApiIp:
+                    description: IP address of the Kube API.
+                    type: string
+                  kubeVersion:
+                    description: Kubernetes version of the cluster. Changing this
+                      upgrades the cluster version. You can retrieve information about
+                      the Kubernetes versions with the selectel_mks_kube_versions_v1
+                      data source.
+                    type: string
+                  maintenanceWindowEnd:
+                    description: Time in UTC when maintenance in the cluster ends.
+                      The format is hh:mm:ss. Learn more about the Maintenance window.
+                    type: string
+                  maintenanceWindowStart:
+                    description: Time in UTC when maintenance in the cluster starts.
+                      The format is hh:mm:ss. Learn more about the Maintenance window.
+                    type: string
+                  name:
+                    description: 'Cluster name. Changing this creates a new cluster.
+                      The cluster name is included into the names of the cluster entities:
+                      node groups, nodes, load balancers, networks, and volumes.'
+                    type: string
+                  networkId:
+                    description: Unique identifier of the associated OpenStack network.
+                      Changing this creates a new cluster. Learn more about the openstack_networking_network_v2
+                      resource in the official OpenStack documentation.
+                    type: string
+                  oidc:
+                    description: Connects an OpenID Connect (OIDC) provider to the
+                      cluster. Learn how to configure the OIDC provider in the cluster.
+                    items:
+                      properties:
+                        caCerts:
+                          description: Certificate in PEM format for the CA that signed
+                            your identity provider's web certificate. Optional if
+                            the certificate is issued by the public CA that Ubuntu
+                            by default considers trustworthy. Learn more about Access
+                            to the cluster through an OIDC provider.
+                          type: string
+                        clientId:
+                          description: Service identifier issued by the OIDC provider
+                            and used in authentication requests to the resources.
+                          type: string
+                        enabled:
+                          description: Enables or disables authentication with OpenID
+                            Connect in the cluster.
+                          type: boolean
+                        groupsClaim:
+                          description: JWT claim to use as the user's group. The default
+                            value is groups.
+                          type: string
+                        issuerUrl:
+                          description: URL of the OIDC provider used to authenticate
+                            users who request access to the cluster. The link must
+                            start with https://.
+                          type: string
+                        providerName:
+                          description: Name of the connection that you create. The
+                            name is only for identification purposes.
+                          type: string
+                        usernameClaim:
+                          description: JWT claim to use as the username. The default
+                            value is sub. The content of the claim must be a unique
+                            identifier of the end user.
+                          type: string
+                      type: object
+                    type: array
+                  privateKubeApi:
+                    description: Specifies if Kube API is available from the Internet.
+                      Changing this creates a new cluster.
+                    type: boolean
+                  projectId:
+                    description: Unique identifier of the associated project. Changing
+                      this creates a new cluster. Retrieved from the selectel_vpc_project_v2
+                      resource. Learn more about Projects.
+                    type: string
+                  region:
+                    description: Pool where the cluster is located, for example, ru-7.
+                      Changing this creates a new cluster. Learn more about available
+                      pools in the Availability matrix.
+                    type: string
+                  status:
+                    description: Cluster status.
+                    type: string
+                  subnetId:
+                    description: Unique identifier of the associated OpenStack subnet.
+                      Changing this creates a new cluster. Learn more about the openstack_networking_subnet_v2
+                      resource in the official OpenStack documentation.
+                    type: string
+                  zonal:
+                    description: (Deprecated) Remove this argument as it is no longer
+                      in use and will be removed in the next major version of the
+                      provider. To manage a cluster type, use a cluster_type argument.
+                    type: boolean
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

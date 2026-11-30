@@ -1,0 +1,24 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: GlobalRouterVPCNetwork
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/globalroutervpcnetwork
+  labels:
+    testing.upbound.io/example-name: global_router_vpc_network_1
+  name: global-router-vpc-network-1
+spec:
+  forProvider:
+    name: my_super_vpc_net
+    osNetworkIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: openstack_networking_network_v2
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    routerIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: global_router_1
+    tags:
+    - blue
+    - red
+    zoneId: ${data.selectel_global_router_zone_v1.zone_1.id}

@@ -1,0 +1,24 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: VPCPortForwarding
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpcportforwarding
+  labels:
+    testing.upbound.io/example-name: port_forwarding_1
+  name: port-forwarding-1
+spec:
+  forProvider:
+    externalPort: 8080
+    floatingipIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: floatingip_1
+    internalIpAddress: 192.168.199.50
+    internalPort: 80
+    internalPortIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: port_1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    protocol: tcp
+    region: ru-6

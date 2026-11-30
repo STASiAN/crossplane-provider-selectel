@@ -1,0 +1,21 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: MKSCluster
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/mkscluster
+  labels:
+    testing.upbound.io/example-name: ha_cluster
+  name: ha-cluster
+  namespace: crossplane-system
+spec:
+  forProvider:
+    cniCiliumSettings:
+    - envoyDaemonset: false
+      hubbleRelay: true
+    cniType: CILIUM
+    kubeVersion: ${data.selectel_mks_kube_versions_v1.versions.latest_version}
+    name: cluster-1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-7

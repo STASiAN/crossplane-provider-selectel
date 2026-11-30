@@ -1,0 +1,18 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: DBaaSMySQLDatabase
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaasmysqldatabase
+  labels:
+    testing.upbound.io/example-name: database_1
+  name: database-1
+spec:
+  forProvider:
+    datastoreIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: cluster_1
+    name: database_1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3

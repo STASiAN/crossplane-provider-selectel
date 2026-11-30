@@ -1,0 +1,15 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCNetwork
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpcnetwork
+  labels:
+    testing.upbound.io/example-name: network_1
+  name: network-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6

@@ -1,0 +1,23 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: VPCRouterRoutes
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/vpcrouterroutes
+  labels:
+    testing.upbound.io/example-name: routes_1
+  name: routes-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-6
+    routerIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: router_1
+    routes:
+    - destinationCidr: 10.0.0.0/8
+      nextHop: 192.168.199.10
+    - destinationCidr: 172.16.0.0/12
+      nextHop: 192.168.199.10

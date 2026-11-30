@@ -1,0 +1,21 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: PrivateDNSZone
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/privatednszone
+  labels:
+    testing.upbound.io/example-name: zone_1
+  name: zone-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    domain: example.com.
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    records:
+    - domain: sub.example.com.
+      type: A
+      values:
+      - 192.168.0.2
+    region: ru-1

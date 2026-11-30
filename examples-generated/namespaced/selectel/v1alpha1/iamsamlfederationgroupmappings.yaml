@@ -1,0 +1,56 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: IAMSAMLFederationGroupMappings
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/iamsamlfederationgroupmappings
+  labels:
+    testing.upbound.io/example-name: group_mappings_1
+  name: group-mappings-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    federationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: federation_1
+    groupMapping:
+    - externalGroupId: external-group-1
+      internalGroupIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: group_1
+
+---
+
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: IAMGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamsamlfederationgroupmappings
+  labels:
+    testing.upbound.io/example-name: group_1
+  name: group-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-group
+    role:
+    - roleName: reader
+      scope: account
+
+---
+
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: IAMSAMLFederation
+metadata:
+  annotations:
+    meta.upbound.io/example-id: /v1alpha1/iamsamlfederationgroupmappings
+  labels:
+    testing.upbound.io/example-name: federation_1
+  name: federation-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    description: Federation description
+    issuer: https://idp.example.com/realms/master
+    name: Federation name
+    sessionMaxAgeHours: 24
+    ssoUrl: https://idp.example.com/realms/master/protocol/saml

@@ -1,0 +1,26 @@
+apiVersion: selectel.m.crossplane.io/v1alpha1
+kind: GlobalRouterVPCSubnet
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/globalroutervpcsubnet
+  labels:
+    testing.upbound.io/example-name: global_router_vpc_subnet_1
+  name: global-router-vpc-subnet-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    cidr: 10.10.10.0/24
+    gateway: 10.10.10.13
+    name: my_super_vpc_subnet
+    networkIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: global_router_vpc_network_1
+    osSubnetIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: openstack_networking_subnet_v2
+    serviceAddresses:
+    - 10.10.10.253
+    - 10.10.10.254
+    tags:
+    - blue
+    - red

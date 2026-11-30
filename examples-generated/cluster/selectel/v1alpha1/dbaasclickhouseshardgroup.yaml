@@ -1,0 +1,22 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: DBaaSClickHouseShardGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/dbaasclickhouseshardgroup
+  labels:
+    testing.upbound.io/example-name: shard_group_1
+  name: shard-group-1
+spec:
+  forProvider:
+    datastoreIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: cluster_1
+    description: First shard group
+    name: group-1
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: project_1
+    region: ru-3
+    shardNames:
+    - shard1
+    - shard2

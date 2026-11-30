@@ -1,0 +1,22 @@
+apiVersion: selectel.crossplane.io/v1alpha1
+kind: GlobalRouterDedicatedSubnet
+metadata:
+  annotations:
+    meta.upbound.io/example-id: selectel/v1alpha1/globalrouterdedicatedsubnet
+  labels:
+    testing.upbound.io/example-name: global_router_dedicated_subnet_1
+  name: global-router-dedicated-subnet-1
+spec:
+  forProvider:
+    cidr: 10.10.10.0/24
+    gateway: 10.10.10.13
+    name: my_super_dedicated_subnet
+    networkIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: global_router_dedicated_network_1
+    serviceAddresses:
+    - 10.10.10.253
+    - 10.10.10.254
+    tags:
+    - blue
+    - red

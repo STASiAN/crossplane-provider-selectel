@@ -2,12 +2,11 @@ package clients
 
 import (
 	"context"
-	"crypto/sha256"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
-	sdkschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/terraform-providers/terraform-provider-selectel/selectel"
 )
 
@@ -74,7 +73,7 @@ func TestProviderCache(t *testing.T) {
 		"project_id":       "0123456789abcdef0123456789abcdef",
 		"region":           "ru-3",
 	}
-	c := &providerCache{version: "test", providers: map[[sha256.Size]byte]*sdkschema.Provider{}}
+	c := newProviderCache("test", providerTTL)
 
 	p, err := c.get(ctx, cfg)
 	if err != nil {
@@ -114,5 +113,61 @@ func TestProviderCache(t *testing.T) {
 	}
 	if got := rotated.Meta().(*selectel.Config).Password; got != "rotated" {
 		t.Errorf("got password %q, want the rotated one", got)
+	}
+}
+
+// The provider of a configuration is replaced once it is ttl old, so that
+// its Keystone tokens are issued again, and expired entries are dropped.
+func TestProviderCacheExpiry(t *testing.T) {
+	ctx := context.Background()
+	cfg := map[string]any{
+		"auth_url":    "https://cloud.api.selcloud.ru/identity/v3/",
+		"auth_region": "ru-9",
+		"domain_name": "123456",
+		"username":    "crossplane",
+		"password":    "s3cret",
+	}
+	now := time.Date(2026, 12, 3, 0, 0, 0, 0, time.UTC)
+	c := newProviderCache("test", time.Hour)
+	c.now = func() time.Time { return now }
+
+	p, err := c.get(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	now = now.Add(59 * time.Minute)
+	if again, err := c.get(ctx, cfg); err != nil || again != p {
+		t.Fatalf("got %p, %v within the ttl, want the cached provider %p", again, err, p)
+	}
+
+	other := map[string]any{}
+	for k, v := range cfg {
+		other[k] = v
+	}
+	other["password"] = "rotated"
+	if _, err := c.get(ctx, other); err != nil {
+		t.Fatal(err)
+	}
+
+	now = now.Add(time.Minute)
+	renewed, err := c.get(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if renewed == p {
+		t.Error("the provider is reused after the ttl")
+	}
+	// The entry of the rotated password is 1m old and stays; nothing else.
+	if len(c.providers) != 2 {
+		t.Errorf("got %d cached providers, want 2", len(c.providers))
+	}
+
+	now = now.Add(time.Hour)
+	if _, err := c.get(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if len(c.providers) != 1 {
+		t.Errorf("got %d cached providers after the rotated one expired, want 1", len(c.providers))
 	}
 }

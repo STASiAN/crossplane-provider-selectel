@@ -45,9 +45,6 @@ type DBaaSPrometheusMetricTokenObservation struct {
 
 	// Pool where the database is located, for example, ru-3. Changing this creates a new token. Learn more about available pools in the Availability matrix.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
-
-	// Token value.
-	Value *string `json:"value,omitempty" tf:"value,omitempty"`
 }
 
 type DBaaSPrometheusMetricTokenParameters struct {

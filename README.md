@@ -39,8 +39,9 @@ mirror the Terraform provider attributes:
 
 All values are strings; an account ID written as a JSON number is accepted. A
 secret that lacks a required key is rejected with an error that names it. The
-provider authenticates on first use and keeps one client (and its Keystone
-tokens) per distinct credentials.
+provider authenticates on first use and reuses one client per distinct
+credentials for up to 6 hours, then authenticates again: the upstream clients
+never renew a Keystone token, which expires after about 24 hours.
 
 ```yaml
 apiVersion: v1

@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	sdkschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -55,7 +56,7 @@ var (
 // TerraformSetupBuilder builds Terraform a terraform.SetupFn function which
 // returns Terraform provider setup configuration
 func TerraformSetupBuilder(version, providerSource, providerVersion string) terraform.SetupFn {
-	providers := &providerCache{version: providerVersion, providers: map[[sha256.Size]byte]*sdkschema.Provider{}}
+	providers := newProviderCache(providerVersion, providerTTL)
 
 	return func(ctx context.Context, client client.Client, mg resource.Managed) (terraform.Setup, error) {
 		ps := terraform.Setup{
@@ -152,15 +153,44 @@ func stringValue(key string, v any) (string, error) {
 	}
 }
 
+// providerTTL bounds how long one configured SDKv2 provider is reused.
+//
+// The provider's meta, a *selectel.Config, caches a selvpc client per project
+// for its whole life, and most resources build their service clients from
+// that client's last Keystone token (selvpcclient.GetXAuthToken). That token
+// is never renewed: a token lives about 24h, after which every such request
+// fails with 401. A Terraform run is short enough not to notice; a provider
+// pod is not. Replacing the provider well within the token lifetime makes the
+// next use authenticate again. The margin covers the longest asynchronous
+// operations (a database or a Managed Kubernetes cluster takes up to an hour),
+// which keep the provider they started with.
+const providerTTL = 6 * time.Hour
+
 // providerCache keeps one configured SDKv2 provider per provider
-// configuration. The provider's client authenticates lazily and caches its
-// Keystone tokens (renewing them when they expire), so reusing it avoids
-// issuing a token for every reconciliation.
+// configuration for at most ttl, so that a reconciliation does not issue a
+// Keystone token each time, while tokens are still renewed (see providerTTL).
+// Expired entries, including those of rotated credentials, are dropped.
 type providerCache struct {
 	version string
+	ttl     time.Duration
+	now     func() time.Time
 
 	mu        sync.Mutex
-	providers map[[sha256.Size]byte]*sdkschema.Provider
+	providers map[[sha256.Size]byte]cachedProvider
+}
+
+type cachedProvider struct {
+	provider   *sdkschema.Provider
+	configured time.Time
+}
+
+func newProviderCache(version string, ttl time.Duration) *providerCache {
+	return &providerCache{
+		version:   version,
+		ttl:       ttl,
+		now:       time.Now,
+		providers: map[[sha256.Size]byte]cachedProvider{},
+	}
 }
 
 func (c *providerCache) get(ctx context.Context, cfg map[string]any) (*sdkschema.Provider, error) {
@@ -171,14 +201,20 @@ func (c *providerCache) get(ctx context.Context, cfg map[string]any) (*sdkschema
 
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if p, ok := c.providers[key]; ok {
-		return p, nil
+	now := c.now()
+	for k, e := range c.providers {
+		if now.Sub(e.configured) >= c.ttl {
+			delete(c.providers, k)
+		}
+	}
+	if e, ok := c.providers[key]; ok {
+		return e.provider, nil
 	}
 	p, err := configureSDKProvider(ctx, c.version, cfg)
 	if err != nil {
 		return nil, err
 	}
-	c.providers[key] = p
+	c.providers[key] = cachedProvider{provider: p, configured: now}
 	return p, nil
 }
 

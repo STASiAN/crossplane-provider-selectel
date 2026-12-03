@@ -354,9 +354,6 @@ spec:
                       ru-3. Changing this creates a new token. Learn more about available
                       pools in the Availability matrix.
                     type: string
-                  value:
-                    description: Token value.
-                    type: string
                 type: object
               conditions:
                 description: Conditions of the resource.

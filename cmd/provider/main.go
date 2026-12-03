@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
+	stdlog "log"
 	"os"
 	"path/filepath"
 	"time"
@@ -82,6 +84,12 @@ func main() {
 	)
 
 	kingpin.MustParse(app.Parse(os.Args[1:]))
+
+	// The embedded Terraform provider writes [DEBUG] lines with the standard
+	// library logger, some of them with request bodies that carry passwords
+	// (DBaaS users and datastores). Outside Terraform nothing filters them, so
+	// they would reach the pod log. The provider logs through log below.
+	stdlog.SetOutput(io.Discard)
 
 	zl := zap.New(zap.UseDevMode(*debug))
 	log := logging.NewLogrLogger(zl.WithName("crossplane-provider-selectel"))

@@ -21,7 +21,7 @@ func (mg *DBaaSPrometheusMetricToken) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this DBaaSPrometheusMetricToken
 func (tr *DBaaSPrometheusMetricToken) GetConnectionDetailsMapping() map[string]string {
-	return nil
+	return map[string]string{"value": "status.atProvider.value"}
 }
 
 // GetObservation of this DBaaSPrometheusMetricToken

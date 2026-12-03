@@ -63,6 +63,14 @@ func newProvider(rootGroup string, opts ...ujconfig.ProviderOption) *ujconfig.Pr
 			),
 		}, opts...)...)
 
+	// The value of a Prometheus metric token is a credential, but upstream
+	// does not mark it sensitive, so it would be published in
+	// status.atProvider. As a sensitive attribute it goes to the connection
+	// secret instead.
+	pc.AddResourceConfigurator("selectel_dbaas_prometheus_metric_token_v1", func(r *ujconfig.Resource) {
+		r.TerraformResource.Schema["value"].Sensitive = true
+	})
+
 	pc.ConfigureResources()
 	return pc
 }

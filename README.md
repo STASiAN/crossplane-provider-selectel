@@ -269,9 +269,14 @@ any engine; `subnetId` of the datastores, which is a private subnet or the
 - Changing an argument that Terraform can only change by replacing the object
   (`region`, `projectId`, `cidr`, ...) is refused with an error instead of
   deleting and recreating the object.
-- Several upstream resources report an object that was deleted outside of
-  Crossplane as an error instead of "not found"; such a managed resource shows
-  the error until it is deleted or its external name is cleared.
+- Several upstream resources (global router, DBaaS, IAM and others) report an
+  object that does not exist as an error instead of "not found", which would
+  leave the managed resource in error and block its deletion. The provider
+  recognises the 404 messages of the global router, DBaaS and IAM API clients
+  and treats them as "not found" (`config/notfound.go`). A missing object of
+  another API whose message is not recognised still shows the error until
+  the managed resource is deleted with `deletionPolicy: Orphan` or its
+  external name is cleared.
 - Do not manage the routes of one router with both `VPCRouterRoute` and
   `VPCRouterRoutes`; `IAMGroupMembership`, the federation group mappings,
   `VPCRouterRoutes` and `DBaaSFirewall` own the complete list of the object

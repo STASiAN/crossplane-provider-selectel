@@ -60,6 +60,7 @@ func newProvider(rootGroup string, opts ...ujconfig.ProviderOption) *ujconfig.Pr
 				GroupKindOverrides(),
 				References(),
 				NoLateInitOfExclusiveArguments(),
+				NotFoundOnRead(),
 			),
 		}, opts...)...)
 

@@ -114,6 +114,16 @@ resolved from other managed resources with `*Ref` / `*Selector` fields. See
 [`examples/`](examples/) and [`examples-generated/`](examples-generated/) for
 more.
 
+Two values are not kept out of the managed resources and are visible to
+everyone who may read them:
+
+- `userData` of `MKSNodeGroup` and `DedicatedServer` is a plain argument, in
+  `spec` and in `status.atProvider`. Do not put tokens or passwords into it.
+- The access key of `IAMS3Credentials` is the external name of the resource,
+  so it shows in the `crossplane.io/external-name` annotation and in
+  `status.atProvider.id`. The secret key is only published as a connection
+  detail.
+
 ## Resource coverage
 
 All kinds live in the `selectel.crossplane.io` group (cluster-scoped, legacy)
@@ -281,8 +291,10 @@ any engine; `subnetId` of the datastores, which is a private subnet or the
   `VPCRouterRoutes`; `IAMGroupMembership`, the federation group mappings,
   `VPCRouterRoutes` and `DBaaSFirewall` own the complete list of the object
   they attach to.
-- `localFilePath` of `ComputeImage` is a path on the provider's filesystem and
-  is of little use in a cluster; use `imageSourceUrl`.
+- `ComputeImage` takes the data of an image from `imageSourceUrl`. The
+  `local_file_path` argument of the Terraform resource is not available: it is
+  a path on the provider's own filesystem, so it would let anyone who may
+  create a `ComputeImage` read the files of the provider's pod.
 - Datastores, clusters and dedicated servers take up to an hour to create; all
   kinds are reconciled asynchronously, with the timeouts of the Terraform
   provider.

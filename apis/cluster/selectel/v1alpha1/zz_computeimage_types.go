@@ -31,9 +31,6 @@ type ComputeImageInitParameters struct {
 	// URL of the image file that the API downloads. The URL must start with `http://` or `https://`. This argument conflicts with `local_file_path`. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
 	ImageSourceURL *string `json:"imageSourceUrl,omitempty" tf:"image_source_url,omitempty"`
 
-	// 512 checksum of the file with the checksum reported by the API. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image. The minimum length is `1` character. This argument conflicts with `image_source_url`. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
-	LocalFilePath *string `json:"localFilePath,omitempty" tf:"local_file_path,omitempty"`
-
 	// (Number) Minimum disk size in GB required to boot the image. The minimum value is 0. If omitted, the API derives the value from the image data.
 	// Minimum disk size in GB required to boot the image. The minimum value is `0`. If omitted, the API derives the value from the image data.
 	MinDiskGb *float64 `json:"minDiskGb,omitempty" tf:"min_disk_gb,omitempty"`
@@ -110,9 +107,6 @@ type ComputeImageObservation struct {
 	// (String) URL of the image file that the API downloads. The URL must start with http:// or https://. This argument conflicts with local_file_path. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
 	// URL of the image file that the API downloads. The URL must start with `http://` or `https://`. This argument conflicts with `local_file_path`. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
 	ImageSourceURL *string `json:"imageSourceUrl,omitempty" tf:"image_source_url,omitempty"`
-
-	// 512 checksum of the file with the checksum reported by the API. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image. The minimum length is `1` character. This argument conflicts with `image_source_url`. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
-	LocalFilePath *string `json:"localFilePath,omitempty" tf:"local_file_path,omitempty"`
 
 	// (Number) Minimum disk size in GB required to boot the image. The minimum value is 0. If omitted, the API derives the value from the image data.
 	// Minimum disk size in GB required to boot the image. The minimum value is `0`. If omitted, the API derives the value from the image data.
@@ -195,10 +189,6 @@ type ComputeImageParameters struct {
 	// URL of the image file that the API downloads. The URL must start with `http://` or `https://`. This argument conflicts with `local_file_path`. The URL must be reachable from the Selectel network. The API stores the file as is and does not unpack archives. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
 	// +kubebuilder:validation:Optional
 	ImageSourceURL *string `json:"imageSourceUrl,omitempty" tf:"image_source_url,omitempty"`
-
-	// 512 checksum of the file with the checksum reported by the API. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image. The minimum length is `1` character. This argument conflicts with `image_source_url`. Import does not restore this argument. Setting a source on an image that has none, such as an imported image, or removing the source without setting another one does not replace the image. Changing this creates a new image.
-	// +kubebuilder:validation:Optional
-	LocalFilePath *string `json:"localFilePath,omitempty" tf:"local_file_path,omitempty"`
 
 	// (Number) Minimum disk size in GB required to boot the image. The minimum value is 0. If omitted, the API derives the value from the image data.
 	// Minimum disk size in GB required to boot the image. The minimum value is `0`. If omitted, the API derives the value from the image data.

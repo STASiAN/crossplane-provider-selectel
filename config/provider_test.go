@@ -302,3 +302,23 @@ func TestExternalNames(t *testing.T) {
 		})
 	}
 }
+
+// TestNoLocalFiles checks that no argument lets a user make the provider read
+// a file of its own filesystem.
+func TestNoLocalFiles(t *testing.T) {
+	for name, pc := range map[string]*ujconfig.Provider{
+		"cluster":    GetProvider(),
+		"namespaced": GetProviderNamespaced(),
+	} {
+		r, ok := pc.Resources[computeImage]
+		if !ok {
+			t.Fatalf("%s: resource %s is not configured", name, computeImage)
+		}
+		if _, ok := r.TerraformResource.Schema[attrLocalFilePath]; ok {
+			t.Errorf("%s: %s must not have the %q argument", name, computeImage, attrLocalFilePath)
+		}
+		if _, ok := r.TerraformResource.Schema["image_source_url"]; !ok {
+			t.Errorf("%s: %s must keep the image_source_url argument", name, computeImage)
+		}
+	}
+}

@@ -1428,11 +1428,6 @@ func (in *ComputeImageInitParameters) DeepCopyInto(out *ComputeImageInitParamete
 		*out = new(string)
 		**out = **in
 	}
-	if in.LocalFilePath != nil {
-		in, out := &in.LocalFilePath, &out.LocalFilePath
-		*out = new(string)
-		**out = **in
-	}
 	if in.MinDiskGb != nil {
 		in, out := &in.MinDiskGb, &out.MinDiskGb
 		*out = new(float64)
@@ -1587,11 +1582,6 @@ func (in *ComputeImageObservation) DeepCopyInto(out *ComputeImageObservation) {
 		*out = new(string)
 		**out = **in
 	}
-	if in.LocalFilePath != nil {
-		in, out := &in.LocalFilePath, &out.LocalFilePath
-		*out = new(string)
-		**out = **in
-	}
 	if in.MinDiskGb != nil {
 		in, out := &in.MinDiskGb, &out.MinDiskGb
 		*out = new(float64)
@@ -1722,11 +1712,6 @@ func (in *ComputeImageParameters) DeepCopyInto(out *ComputeImageParameters) {
 	}
 	if in.ImageSourceURL != nil {
 		in, out := &in.ImageSourceURL, &out.ImageSourceURL
-		*out = new(string)
-		**out = **in
-	}
-	if in.LocalFilePath != nil {
-		in, out := &in.LocalFilePath, &out.LocalFilePath
 		*out = new(string)
 		**out = **in
 	}

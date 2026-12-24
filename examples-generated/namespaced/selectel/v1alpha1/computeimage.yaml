@@ -11,7 +11,7 @@ spec:
   forProvider:
     containerFormat: bare
     diskFormat: qcow2
-    localFilePath: /var/lib/images/disk.qcow2
+    local_file_path: /var/lib/images/disk.qcow2
     name: image-1
     projectIdSelector:
       matchLabels:

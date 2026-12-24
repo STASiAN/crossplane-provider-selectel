@@ -61,6 +61,7 @@ func newProvider(rootGroup string, opts ...ujconfig.ProviderOption) *ujconfig.Pr
 				References(),
 				NoLateInitOfExclusiveArguments(),
 				NotFoundOnRead(),
+				NoLocalFiles(),
 			),
 		}, opts...)...)
 

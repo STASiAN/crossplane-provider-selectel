@@ -298,6 +298,13 @@ any engine; `subnetId` of the datastores, which is a private subnet or the
 - Datastores, clusters and dedicated servers take up to an hour to create; all
   kinds are reconciled asynchronously, with the timeouts of the Terraform
   provider.
+- If the provider restarts before the ID of a new object is recorded, the
+  managed resource stops with `cannot determine creation result` instead of
+  creating the object again (`config/createguard.go`). Look for the object in
+  Selectel: if it exists, set the `crossplane.io/external-name` annotation to
+  its ID; if it does not, remove the `crossplane.io/external-create-succeeded`
+  and `crossplane.io/external-create-pending` annotations. This also holds for
+  a creation that had failed when the provider restarted.
 
 ## Development
 

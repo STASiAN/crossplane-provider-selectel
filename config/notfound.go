@@ -23,13 +23,21 @@ import (
 //   - selectel_iam_s3_credentials_v1 lists the keys of a user and reports a
 //     missing one as "S3 Credentials with ID <id> not found";
 //   - selectel_global_router_router_v1 reports an empty response as
-//     "can't find router".
+//     "can't find router";
+//   - selectel_domains_zone_v2 looks the zone up by its name and reports a
+//     missing one as "zone not found". Without a name the lookup says nothing
+//     about the zone, so the message counts only when it carries a name;
+//   - domains-go: "object not found", for an rrset or its zone;
+//   - private-dns-go passes on the message of the API, "Not found".
 var notFoundPatterns = regexp.MustCompile(
 	`got the 404 status code from the server` +
 		`|Not Found: .*Code: 404` +
 		`|iam-go: error — [A-Z_]+_NOT_FOUND:` +
 		`|S3 Credentials with ID \S+ not found` +
-		`|can't find router`,
+		`|can't find router` +
+		`|error getting zone '[^']+': zone not found` +
+		`|error getting rrset '[^']+': object not found` +
+		`|error getting private-dns-(zone|service) '[^']+': Not found\s*$`,
 )
 
 // isNotFound reports whether every error of diags says that the object does

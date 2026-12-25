@@ -282,10 +282,10 @@ any engine; `subnetId` of the datastores, which is a private subnet or the
 - Several upstream resources (global router, DBaaS, IAM and others) report an
   object that does not exist as an error instead of "not found", which would
   leave the managed resource in error and block its deletion. The provider
-  recognises the 404 messages of the global router, DBaaS and IAM API clients
-  and treats them as "not found" (`config/notfound.go`). A missing object of
-  another API whose message is not recognised still shows the error until
-  the managed resource is deleted with `deletionPolicy: Orphan` or its
+  recognises the 404 messages of the global router, DBaaS, IAM, DNS and private
+  DNS API clients and treats them as "not found" (`config/notfound.go`). A
+  missing object of another API whose message is not recognised still shows the
+  error until the managed resource is deleted with `deletionPolicy: Orphan` or its
   external name is cleared.
 - Do not manage the routes of one router with both `VPCRouterRoute` and
   `VPCRouterRoutes`; `IAMGroupMembership`, the federation group mappings,

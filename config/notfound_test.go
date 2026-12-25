@@ -35,6 +35,31 @@ func TestIsNotFound(t *testing.T) {
 			diags: diag.Errorf("error getting S3 credentials 'k': S3 Credentials with ID k not found"),
 			want:  true,
 		},
+		"dns zone": {
+			diags: diag.Errorf("error getting zone 'example.com.': error getting zone 'example.com.': zone not found"),
+			want:  true,
+		},
+		"dns rrset": {
+			diags: diag.Errorf("error getting rrset 'zone_id: z, rrset_id: r': object not found"),
+			want:  true,
+		},
+		"private dns zone": {
+			diags: diag.Errorf("error getting private-dns-zone 'x': Not found"),
+			want:  true,
+		},
+		"private dns service": {
+			diags: diag.Errorf("error getting private-dns-service 'x': Not found"),
+			want:  true,
+		},
+		"dns zone without a name": {
+			diags: diag.Errorf("error getting zone '': error getting zone '': zone not found"),
+		},
+		"dns zone bad response": {
+			diags: diag.Errorf("error getting zone 'example.com.': error response: unauthorized."),
+		},
+		"private dns other not found": {
+			diags: diag.Errorf("error getting private-dns-zone 'x': Not found any valid token"),
+		},
 		"global router 403": {
 			diags: diag.Errorf("error getting global router 'x': got the 403 status code from the server"),
 		},
